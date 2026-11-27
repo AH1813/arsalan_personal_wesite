@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Arsalan — personal portfolio, projects, writing and contact.">
+  <title>{% block title %}ARSALAN — Personal Portfolio{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#home" aria-label="Arsalan home">A<span>.</span></a>
+  <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <nav class="nav">
+    <a href="#about">About</a><a href="#work">Projects</a><a href="#journal">Journal</a><a href="#contact" class="nav-cta">Let's talk <span>↗</span></a>
+  </nav>
+</header>
+{% if messages %}<div class="messages">{% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="footer"><a class="brand" href="#home">A<span>.</span></a><p>Designed with intention. Built for what’s next.</p><span>© {% now "Y" %} ARSALAN</span></footer>
+<script src="{% static 'js/site.js' %}"></script>
+</body>
+</html>
