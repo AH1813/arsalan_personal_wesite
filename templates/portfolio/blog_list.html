@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load portfolio_tags %}
+
+{% block title %}{% t "seo.blog_title" %} — {{ site.brand_name }}{% endblock %}
+{% block meta_description %}{% t "blog.lead" %}{% endblock %}
+{% block og_title %}{% t "seo.blog_title" %} — {{ site.brand_name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero section">
+  <p class="eyebrow reveal"><span class="pulse" aria-hidden="true"></span>{% t "blog.eyebrow" %}</p>
+  <h1 class="reveal">{% t "blog.title" %}</h1>
+  <p class="lead reveal">{% t "blog.lead" %}</p>
+</section>
+
+<section class="section archive">
+  <div class="filter-bar">
+    <ul class="filter-pills" aria-label="{% t 'blog.filter_category' %}">
+      <li><a class="pill{% if not active_category %} is-active{% endif %}" href="{% query_string category=None page=None %}">{% t "common.all" %}</a></li>
+      {% for category in categories %}
+      <li><a class="pill{% if active_category.slug == category.slug %} is-active{% endif %}" href="{% query_string category=category.slug page=None %}">{{ category.display_name }}<span class="pill-count">{{ category.total|localize_number }}</span></a></li>
+      {% endfor %}
+    </ul>
+
+    <form class="search-form" method="get" role="search" action="{% url 'blog_list' %}">
+      <label class="sr-only" for="article-search">{% t "common.search" %}</label>
+      <input id="article-search" type="search" name="q" value="{{ search_query }}" placeholder="{% t 'blog.search_placeholder' %}">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+      {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag.slug }}">{% endif %}
+      <button class="icon-button" type="submit" aria-label="{% t 'common.search' %}"><svg aria-hidden="true"><use href="#icon-search"></use></svg></button>
+    </form>
+  </div>
+
+  {% if tags %}
+  <div class="tag-filter" aria-label="{% t 'blog.filter_tag' %}">
+    <span class="tag-filter-label">{% t "blog.filter_tag" %}</span>
+    {% for tag in tags %}
+    <a class="chip chip-ghost{% if active_tag.slug == tag.slug %} is-active{% endif %}" href="{% query_string tag=tag.slug page=None %}">{{ tag.display_name }}</a>
+    {% endfor %}
+    {% if active_category or active_tag or search_query %}
+    <a class="clear-filters" href="{% url 'blog_list' %}">{% t "common.clear_filters" %}</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if page_obj.object_list %}
+  <p class="result-count">{% if total == 1 %}{% t "common.results" count=total|localize_number %}{% else %}{% t "common.results_plural" count=total|localize_number %}{% endif %}</p>
+  <div class="article-grid">
+    {% for article in page_obj.object_list %}
+      {% include "partials/article_card.html" with article=article index=forloop.counter %}
+    {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+  {% else %}
+  <div class="empty-state reveal">
+    <h3>{% t "blog.empty_title" %}</h3>
+    <p>{% t "blog.empty_body" %}</p>
+    <a class="button button-outline" href="{% url 'blog_list' %}">{% t "common.view_all" %}</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

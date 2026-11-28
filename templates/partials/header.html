@@ -1,0 +1,34 @@
+{% load portfolio_tags %}
+<header class="site-header" data-header>
+  <div class="header-inner">
+    <a class="brand" href="{% url 'home' %}" aria-label="{{ site.brand_name }} — {% t 'nav.home' %}">
+      <span class="brand-word">{{ site.brand_name }}</span><span class="brand-dot" aria-hidden="true">.</span>
+    </a>
+
+    <nav class="primary-nav" id="primary-nav" aria-label="{% t 'nav.menu' %}">
+      {% for item in nav_items %}
+        <a class="nav-link{% if item.name == active_section %} is-active{% endif %}" href="{{ item.url }}"{% if item.name == active_section %} aria-current="page"{% endif %}>{% t item.label_key %}</a>
+      {% endfor %}
+      <a class="button button-gold nav-cta-mobile" href="{% url 'contact' %}">{% t "nav.cta" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+    </nav>
+
+    <div class="header-actions">
+      {% for alt in language_alternates %}{% if not alt.is_current %}
+      <a class="lang-switch" href="{{ alt.url }}" hreflang="{{ alt.code }}" lang="{{ alt.code }}" aria-label="{% t 'common.switch_to' language=alt.label %}">{{ alt.label }}</a>
+      {% endif %}{% endfor %}
+
+      <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="{% t 'common.theme' %}" aria-pressed="false" title="{% t 'common.theme_light' %}" data-label-light="{% t 'common.theme_light' %}" data-label-dark="{% t 'common.theme_dark' %}">
+        <svg class="icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+        <svg class="icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+      </button>
+
+      <a class="button button-outline header-cta" href="{% url 'contact' %}">{% t "nav.cta" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+
+      <button class="icon-button menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="{% t 'nav.menu' %}">
+        <svg class="icon-menu" aria-hidden="true"><use href="#icon-menu"></use></svg>
+        <svg class="icon-close" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
+</header>

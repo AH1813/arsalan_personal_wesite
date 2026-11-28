@@ -1,2 +1,13 @@
-Django>=5.1,<6.0
-Pillow>=10.0
+# Pinned to the versions this project was tested with (Python 3.12).
+# Upgrade deliberately, then re-run `python manage.py test`.
+Django==5.2.19
+Pillow==13.0.0
+
+# Production static files (compression + caching, no nginx required)
+whitenoise==6.12.0
+
+# Production WSGI server
+gunicorn==27.0.1
+
+# PostgreSQL is optional: install requirements-postgres.txt as well when
+# DB_ENGINE is set to django.db.backends.postgresql.

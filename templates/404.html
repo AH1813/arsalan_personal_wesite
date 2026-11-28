@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load portfolio_tags %}
+
+{% block title %}{% t "errors.404_title" %} — {{ site.brand_name }}{% endblock %}
+{% block meta_description %}{% t "errors.404_body" %}{% endblock %}
+{% block canonical %}{{ canonical_url }}{% endblock %}
+
+{% block content %}
+<section class="section error-page">
+  <p class="error-code" aria-hidden="true">404</p>
+  <h1>{% t "errors.404_title" %}</h1>
+  <p class="lead">{% t "errors.404_body" %}</p>
+  <div class="error-actions">
+    <a class="button button-gold" href="{% url 'home' %}">{% t "errors.back_home" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+    <a class="button button-outline" href="{% url 'contact' %}">{% t "errors.contact" %}</a>
+  </div>
+</section>
+{% endblock %}

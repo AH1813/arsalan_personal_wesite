@@ -1,47 +1,159 @@
 {% extends "base.html" %}
+{% load portfolio_tags %}
+
 {% block content %}
-<section class="hero section-wrap" id="home">
+<section class="hero section">
   <div class="hero-copy">
-    <p class="eyebrow"><span class="pulse"></span> PERSONAL WEBSITE · PORTFOLIO</p>
-    <h1>Ideas into<br><em>experiences.</em></h1>
-    <p class="hero-lead">I’m Arsalan. This is my corner of the internet — a place for my work, thoughts, experiments, and the journey ahead.</p>
-    <div class="hero-actions"><a class="button button-gold" href="#work">Explore my work <span>↗</span></a><a class="text-link" href="#about">A little about me <span>↓</span></a></div>
+    <p class="eyebrow reveal"><span class="pulse" aria-hidden="true"></span>{{ site.display_hero_eyebrow }}</p>
+    <h1 class="hero-title reveal">
+      {{ site.display_hero_title }}<br>
+      <em>{{ site.display_hero_title_accent }}</em>
+    </h1>
+    <p class="hero-lead reveal">{{ site.display_hero_lead }}</p>
+    <div class="hero-actions reveal">
+      <a class="button button-gold" href="{% url 'project_list' %}">
+        {% t "home.cta_projects" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg>
+      </a>
+      <a class="text-link" href="{% url 'about' %}">
+        {% t "home.cta_about" %}<svg aria-hidden="true"><use href="#icon-arrow-down"></use></svg>
+      </a>
+    </div>
+    <dl class="hero-stats reveal">
+      <div><dt>{% t "home.stats_projects" %}</dt><dd>{{ stats.projects|localize_number }}</dd></div>
+      <div><dt>{% t "home.stats_articles" %}</dt><dd>{{ stats.articles|localize_number }}</dd></div>
+      <div><dt>{% t "home.stats_skills" %}</dt><dd>{{ stats.skills|localize_number }}</dd></div>
+    </dl>
   </div>
-  <div class="hero-art" aria-label="Abstract gold geometric artwork">
-    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="monogram">A<span>.</span></div>
-    <div class="art-caption">CREATIVE MIND<br>CURIOUS BY NATURE</div>
-    <div class="art-index">01 / 04</div>
+
+  <div class="hero-art" aria-hidden="true">
+    <div class="orbit orbit-one"></div>
+    <div class="orbit orbit-two"></div>
+    <div class="monogram">{{ site.brand_name|slice:":1" }}<i>.</i></div>
+    <div class="art-caption">
+      <span>{% t "home.art_line1" %}</span>
+      <span>{% t "home.art_line2" %}</span>
+    </div>
+    <div class="art-index">{{ current_year }}</div>
   </div>
-  <div class="hero-bottom"><span>SCROLL TO DISCOVER</span><span class="line"></span><span>BASED IN THE WORLD</span></div>
+
+  <div class="hero-bottom">
+    <span>{{ site.display_location }}</span>
+    <span class="rule" aria-hidden="true"></span>
+    <span>{% t "home.scroll" %}</span>
+  </div>
 </section>
-<section class="intro section-wrap" id="about">
-  <div class="section-label">01 / ABOUT</div>
-  <div class="intro-content"><p class="eyebrow">A WORK IN PROGRESS, ALWAYS</p><h2>Curiosity is where<br>everything <em>begins.</em></h2><p class="body-copy">I’m building my skills, exploring technology, and turning ideas into real projects. This space will grow with me — documenting what I create, what I learn, and what inspires me.</p><a class="under-link" href="#contact">Get to know me <span>↗</span></a></div>
-  <div class="intro-note"><span class="quote-mark">“</span><p>Stay curious.<br>Make things that matter.</p><span class="note-rule"></span><small>PERSONAL PHILOSOPHY</small></div>
+
+<section class="section intro" id="about">
+  <p class="section-label"><span class="num">01</span><span>{% t "label.about" %}</span></p>
+  <div class="intro-content">
+    <p class="eyebrow">{% t "home.about_eyebrow" %}</p>
+    <h2>{% t "home.about_heading" %} <em>{% t "home.about_accent" %}</em></h2>
+    <p class="lead">{{ site.display_about_short }}</p>
+    <a class="under-link" href="{% url 'about' %}">{% t "home.about_link" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+  </div>
+  <aside class="intro-note">
+    <span class="quote-mark" aria-hidden="true">“</span>
+    {% for line in site.philosophy_lines %}<p class="quote-line">{{ line }}</p>{% endfor %}
+    <span class="note-rule" aria-hidden="true"></span>
+    <small>{% t "home.philosophy" %}</small>
+  </aside>
 </section>
-<section class="work section-wrap" id="work">
-  <div class="section-heading"><div><div class="section-label">02 / SELECTED WORK</div><h2>Things I’ve <em>made.</em></h2></div><p>A selection of projects, experiments<br>and ideas taking shape.</p></div>
+
+<section class="section work" id="work">
+  <div class="section-head">
+    <div>
+      <p class="section-label"><span class="num">02</span><span>{% t "label.work" %}</span></p>
+      <h2>{% t "home.projects_heading" %} <em>{% t "home.projects_accent" %}</em></h2>
+    </div>
+    <p class="section-note">{{ site.display_job_title }}</p>
+  </div>
+
+  {% if projects %}
   <div class="project-grid">
-  {% for project in projects %}
-    <article class="project-card"><div class="project-image">{% if project.image %}<img src="{{ project.image.url }}" alt="{{ project.title }}">{% else %}<div class="placeholder-art"><span>0{{ forloop.counter }}</span><b>{{ project.title|first|upper }}</b></div>{% endif %}</div><div class="project-meta"><div><h3>{{ project.title }}</h3><p>{{ project.summary }}</p></div>{% if project.project_url %}<a href="{{ project.project_url }}" target="_blank" rel="noopener" aria-label="Open {{ project.title }}">↗</a>{% else %}<span class="project-arrow">↗</span>{% endif %}</div></article>
-  {% empty %}
-    <article class="project-card"><div class="project-image"><div class="placeholder-art art-green"><span>01</span><b>S</b></div></div><div class="project-meta"><div><h3>SabzMarket</h3><p>E-commerce · Django · In development</p></div><span class="project-arrow">↗</span></div></article>
-    <article class="project-card"><div class="project-image"><div class="placeholder-art art-blue"><span>02</span><b>+</b></div></div><div class="project-meta"><div><h3>Your next project</h3><p>More ideas coming soon</p></div><span class="project-arrow">↗</span></div></article>
-  {% endfor %}
+    {% for project in projects %}
+      {% include "partials/project_card.html" with project=project index=forloop.counter %}
+    {% endfor %}
   </div>
-</section>
-<section class="journal section-wrap" id="journal">
-  <div class="section-heading"><div><div class="section-label">03 / THE JOURNAL</div><h2>Notes & <em>ideas.</em></h2></div><p>Thoughts, lessons and discoveries<br>from the journey.</p></div>
-  <div class="journal-list">
-  {% for article in articles %}
-    <a class="journal-item" href="#"><span class="journal-date">{{ article.created_at|date:"M d, Y" }}</span><span class="journal-title">{{ article.title }}<small>{{ article.excerpt }}</small></span><span class="journal-arrow">↗</span></a>
-  {% empty %}
-    <div class="journal-item sample"><span class="journal-date">COMING SOON</span><span class="journal-title">The first chapter<small>Articles and personal notes will appear here.</small></span><span class="journal-arrow">✳</span></div>
-  {% endfor %}
+  <div class="section-foot">
+    <a class="button button-outline" href="{% url 'project_list' %}">{% t "common.view_all" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
   </div>
+  {% else %}
+  <div class="empty-state reveal">
+    <h3>{% t "home.empty_projects_title" %}</h3>
+    <p>{% t "home.empty_projects_body" %}</p>
+  </div>
+  {% endif %}
 </section>
-<section class="contact section-wrap" id="contact">
-  <div class="section-label">04 / CONTACT</div><div class="contact-layout"><div><p class="eyebrow">HAVE AN IDEA IN MIND?</p><h2>Let’s make<br>something <em>great.</em></h2><p class="body-copy">Have a question, a project, or simply want to say hello? Send me a message.</p></div>
-  <form class="contact-form" method="post" action="{% url 'contact' %}">{% csrf_token %}<div class="form-row"><label>Your name<input name="name" required maxlength="100" placeholder="Name"></label><label>Email address<input name="email" type="email" required placeholder="you@example.com"></label></div><label>Subject<input name="subject" maxlength="160" placeholder="What is it about?"></label><label>Your message<textarea name="message" rows="4" required placeholder="Tell me a little about it..."></textarea></label><button class="button button-gold" type="submit">Send message <span>↗</span></button></form></div>
+
+<section class="section skills" id="skills">
+  <div class="section-head">
+    <div>
+      <p class="section-label"><span class="num">03</span><span>{% t "label.skills" %}</span></p>
+      <h2>{% t "home.skills_heading" %} <em>{% t "home.skills_accent" %}</em></h2>
+    </div>
+    <p class="section-note">{% t "home.skills_note" %}</p>
+  </div>
+
+  {% if skills %}
+  <ul class="skill-strip">
+    {% for skill in skills %}
+    <li class="skill-chip reveal">
+      <span class="skill-name">{{ skill.display_name }}</span>
+      {% if skill.proficiency %}<span class="skill-meter" aria-hidden="true"><span style="width:{{ skill.proficiency }}%"></span></span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="section-foot">
+    <a class="under-link" href="{% url 'about' %}">{% t "about.skills_label" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+  </div>
+  {% else %}
+  <p class="muted-note">{% t "home.empty_skills" %}</p>
+  {% endif %}
+</section>
+
+<section class="section journal" id="journal">
+  <div class="section-head">
+    <div>
+      <p class="section-label"><span class="num">04</span><span>{% t "label.journal" %}</span></p>
+      <h2>{% t "home.journal_heading" %} <em>{% t "home.journal_accent" %}</em></h2>
+    </div>
+    <p class="section-note">{% t "home.journal_note" %}</p>
+  </div>
+
+  {% if articles %}
+  <ul class="journal-list">
+    {% for article in articles %}
+    <li class="reveal">
+      <a class="journal-item" href="{{ article.get_absolute_url }}">
+        <time class="journal-date" datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|ldate:"M j, Y" }}</time>
+        <span class="journal-title">{{ article.display_title }}<small>{{ article.display_excerpt }}</small></span>
+        <span class="journal-arrow" aria-hidden="true"><svg><use href="#icon-arrow"></use></svg></span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="section-foot">
+    <a class="button button-outline" href="{% url 'blog_list' %}">{% t "common.view_all" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+  </div>
+  {% else %}
+  <div class="empty-state reveal">
+    <h3>{% t "home.empty_articles_title" %}</h3>
+    <p>{% t "home.empty_articles_body" %}</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="section contact-cta" id="contact">
+  <div class="cta-panel">
+    <div>
+      <p class="eyebrow">{% t "home.contact_eyebrow" %}</p>
+      <h2>{% t "home.contact_heading" %} <em>{% t "home.contact_accent" %}</em></h2>
+      <p class="lead">{% t "home.contact_lead" %}</p>
+    </div>
+    <div class="cta-actions">
+      <a class="button button-gold" href="{% url 'contact' %}">{% t "home.contact_cta" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+      {% if site.email %}<a class="text-link" href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+    </div>
+  </div>
 </section>
 {% endblock %}

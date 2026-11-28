@@ -1,0 +1,72 @@
+"""Template tags used across the site."""
+
+from __future__ import annotations
+
+from django import template
+from django.template.defaultfilters import date as django_date
+
+from ..i18n import current_language, translate
+from ..langtools import localize_number as _localize_number
+from ..langtools import switch_language_path
+
+register = template.Library()
+
+
+@register.simple_tag(takes_context=True)
+def t(context, key: str, **kwargs) -> str:
+    """Translate an interface string for the active language.
+
+    ``{% t "common.reading_time" minutes=article.reading_minutes %}``
+    """
+    return translate(key, current_language(), **kwargs)
+
+
+@register.simple_tag(takes_context=True)
+def switch_lang_url(context, language: str) -> str:
+    """URL of the current page in another language."""
+    request = context.get("request")
+    if request is None:  # pragma: no cover - defensive
+        return "/"
+    return switch_language_path(request, language)
+
+
+@register.simple_tag(takes_context=True)
+def query_string(context, **kwargs) -> str:
+    """Rebuild the query string, replacing the given keys.
+
+    Keeps active filters when paginating: ``{% query_string page=2 %}``.
+    """
+    request = context.get("request")
+    params = request.GET.copy() if request else {}
+    for key, value in kwargs.items():
+        if value in (None, ""):
+            params.pop(key, None)
+        else:
+            params[key] = value
+    encoded = params.urlencode() if hasattr(params, "urlencode") else ""
+    if encoded:
+        return f"?{encoded}"
+    # An empty ``href=""`` resolves to the current URL *including* its query
+    # string, so a "clear filters" link rendered on a filtered page would keep
+    # the filter. Fall back to the bare path instead.
+    return request.path if request is not None else "/"
+
+
+@register.filter
+def localize_number(value, language: str | None = None) -> str:
+    """Render digits in Persian when the active language is Persian."""
+    return _localize_number(value, language)
+
+
+@register.filter
+def ldate(value, arg: str = "M j, Y") -> str:
+    """Date formatted for the active language (numeric dates in Persian)."""
+    if not value:
+        return ""
+    lang = current_language()
+    fmt = "Y/m/d" if lang == "fa" else arg
+    try:
+        text = django_date(value, fmt)
+    except (AttributeError, TypeError, ValueError):  # pragma: no cover - defensive
+        return str(value)
+    return localize_number(text, lang)

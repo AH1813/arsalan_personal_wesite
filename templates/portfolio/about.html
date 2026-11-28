@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load portfolio_tags %}
+
+{% block title %}{% t "seo.about_title" %} — {{ site.brand_name }}{% endblock %}
+{% block meta_description %}{{ site.display_biography|truncatechars:180 }}{% endblock %}
+{% block og_title %}{% t "seo.about_title" %} — {{ site.brand_name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero section">
+  <p class="eyebrow reveal"><span class="pulse" aria-hidden="true"></span>{% t "about.eyebrow" %}</p>
+  <h1 class="reveal">{% t "about.title" %}<br><em>{{ site.display_full_name }}</em></h1>
+  <p class="lead reveal">{{ site.display_job_title }}</p>
+</section>
+
+<section class="section about-grid">
+  <div class="about-copy">
+    <p class="section-label"><span class="num">01</span><span>{% t "about.biography_label" %}</span></p>
+    {% for paragraph in site.biography_paragraphs %}<p class="lead reveal">{{ paragraph }}</p>{% empty %}<p class="lead">{{ site.display_biography }}</p>{% endfor %}
+  </div>
+
+  <aside class="profile-card reveal">
+    <div class="profile-mark" aria-hidden="true">{{ site.brand_name|slice:":1" }}<i>.</i></div>
+    <dl class="profile-list">
+      <div><dt>{% t "about.availability" %}</dt><dd><span class="status-dot" aria-hidden="true"></span>{{ site.display_availability_status }}</dd></div>
+      <div><dt>{% t "about.location" %}</dt><dd>{{ site.display_location }}</dd></div>
+      {% if site.email %}<div><dt>{% t "contact.email_label" %}</dt><dd><a href="mailto:{{ site.email }}">{{ site.email }}</a></dd></div>{% endif %}
+      {% if site.phone %}<div><dt>{% t "about.phone" %}</dt><dd>{{ site.phone }}</dd></div>{% endif %}
+    </dl>
+    {% if site.resume_url %}
+    <a class="button button-outline" href="{{ site.resume_url }}" target="_blank" rel="noopener noreferrer">{% t "about.resume" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+    {% endif %}
+    <a class="button button-gold" href="{% url 'contact' %}">{% t "about.contact_cta" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+  </aside>
+</section>
+
+{% if site.philosophy_lines %}
+<section class="section philosophy">
+  <p class="section-label"><span class="num">02</span><span>{% t "about.philosophy_label" %}</span></p>
+  <blockquote class="philosophy-quote reveal">
+    {% for line in site.philosophy_lines %}<span>{{ line }}</span>{% endfor %}
+  </blockquote>
+</section>
+{% endif %}
+
+<section class="section experience">
+  <div class="section-head">
+    <div>
+      <p class="section-label"><span class="num">03</span><span>{% t "about.experience_label" %}</span></p>
+      <h2>{% t "about.experience_label" %}</h2>
+    </div>
+    <p class="section-note">{% t "about.values_body" %}</p>
+  </div>
+
+  {% if experiences %}
+  <ol class="timeline">
+    {% for item in experiences %}
+    <li class="timeline-item reveal">
+      <span class="timeline-marker" aria-hidden="true"></span>
+      <div class="timeline-content">
+        <p class="timeline-period">
+          {% if item.start_date %}{{ item.start_date|date:"Y" }}{% endif %}
+          {% if item.start_date %} — {% endif %}
+          {% if item.is_current %}{% t "common.present" %}{% elif item.end_date %}{{ item.end_date|date:"Y" }}{% endif %}
+        </p>
+        <h3>{{ item.display_role }}</h3>
+        {% if item.display_organization %}<p class="timeline-org">{{ item.display_organization }}</p>{% endif %}
+        {% if item.display_description %}<p>{{ item.display_description }}</p>{% endif %}
+        <span class="chip chip-ghost">
+          {% if item.kind == "education" %}{% t "about.kind_education" %}{% elif item.kind == "achievement" %}{% t "about.kind_achievement" %}{% else %}{% t "about.kind_work" %}{% endif %}
+        </span>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <div class="empty-state reveal">
+    <h3>{% t "about.experience_label" %}</h3>
+    <p>{% t "about.empty_experience" %}</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="section skills-detail">
+  <div class="section-head">
+    <div>
+      <p class="section-label"><span class="num">04</span><span>{% t "about.skills_label" %}</span></p>
+      <h2>{% t "about.skills_label" %}</h2>
+    </div>
+    <p class="section-note">{% t "home.skills_note" %}</p>
+  </div>
+
+  {% if skills_by_category %}
+  <div class="skill-groups">
+    {% for group in skills_by_category %}
+    <div class="skill-group reveal">
+      <h3>{% t group.label_key %}</h3>
+      <ul>
+        {% for skill in group.skills %}
+        <li>
+          <span class="skill-name">{{ skill.display_name }}</span>
+          {% if skill.proficiency %}
+          <span class="skill-bar" aria-hidden="true"><span style="width:{{ skill.proficiency }}%"></span></span>
+          <span class="skill-value">{{ skill.proficiency|localize_number }}%</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted-note">{% t "about.empty_skills" %}</p>
+  {% endif %}
+</section>
+
+<section class="section contact-cta">
+  <div class="cta-panel">
+    <div>
+      <p class="eyebrow">{% t "home.contact_eyebrow" %}</p>
+      <h2>{% t "home.contact_heading" %} <em>{% t "home.contact_accent" %}</em></h2>
+      <p class="lead">{% t "home.contact_lead" %}</p>
+    </div>
+    <div class="cta-actions">
+      <a class="button button-gold" href="{% url 'contact' %}">{% t "home.contact_cta" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

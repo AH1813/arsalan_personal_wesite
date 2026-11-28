@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load portfolio_tags %}
+
+{% block title %}{% t "seo.projects_title" %} — {{ site.brand_name }}{% endblock %}
+{% block meta_description %}{% t "projects.lead" %}{% endblock %}
+{% block og_title %}{% t "seo.projects_title" %} — {{ site.brand_name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero section">
+  <p class="eyebrow reveal"><span class="pulse" aria-hidden="true"></span>{% t "projects.eyebrow" %}</p>
+  <h1 class="reveal">{% t "projects.title" %}</h1>
+  <p class="lead reveal">{% t "projects.lead" %}</p>
+</section>
+
+<section class="section archive">
+  <div class="filter-bar">
+    <ul class="filter-pills" aria-label="{% t 'projects.filter_category' %}">
+      <li><a class="pill{% if not active_category %} is-active{% endif %}" href="{% query_string category=None page=None %}">{% t "common.all" %}</a></li>
+      {% for category in categories %}
+      <li><a class="pill{% if active_category.slug == category.slug %} is-active{% endif %}" href="{% query_string category=category.slug page=None %}">{{ category.display_name }}<span class="pill-count">{{ category.total|localize_number }}</span></a></li>
+      {% endfor %}
+    </ul>
+
+    <form class="search-form" method="get" role="search" action="{% url 'project_list' %}">
+      <label class="sr-only" for="project-search">{% t "common.search" %}</label>
+      <input id="project-search" type="search" name="q" value="{{ search_query }}" placeholder="{% t 'common.search' %}…">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+      <button class="icon-button" type="submit" aria-label="{% t 'common.search' %}"><svg aria-hidden="true"><use href="#icon-search"></use></svg></button>
+    </form>
+  </div>
+
+  {% if page_obj.object_list %}
+  <p class="result-count">{% if total == 1 %}{% t "common.results" count=total|localize_number %}{% else %}{% t "common.results_plural" count=total|localize_number %}{% endif %}</p>
+  <div class="project-grid">
+    {% for project in page_obj.object_list %}
+      {% include "partials/project_card.html" with project=project index=forloop.counter %}
+    {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+  {% else %}
+  <div class="empty-state reveal">
+    <h3>{% t "projects.empty_title" %}</h3>
+    <p>{% t "projects.empty_body" %}</p>
+    {% if active_category or search_query %}
+    <a class="button button-outline" href="{% url 'project_list' %}">{% t "common.clear_filters" %}</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

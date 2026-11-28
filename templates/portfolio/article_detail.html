@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load portfolio_tags %}
+
+{% block title %}{{ article.display_title }} — {{ site.brand_name }}{% endblock %}
+{% block meta_description %}{{ article.display_excerpt }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ article.display_title }} — {{ site.brand_name }}{% endblock %}
+{% block og_description %}{{ article.display_excerpt }}{% endblock %}
+{% block canonical %}{{ absolute_url }}{% endblock %}
+{% block twitter_card %}{% if article.cover_image %}summary_large_image{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image %}{% if article.cover_image %}
+<meta property="og:image" content="{{ absolute_host }}{{ article.cover_image.url }}">
+<meta name="twitter:image" content="{{ absolute_host }}{{ article.cover_image.url }}">
+{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BlogPosting","headline":"{{ article.display_title|escapejs }}","description":"{{ article.display_excerpt|escapejs }}","datePublished":"{{ article.published_at|date:'c' }}","dateModified":"{{ article.updated_at|date:'c' }}","url":"{{ absolute_url|escapejs }}","inLanguage":"{{ current_language }}","author":{"@type":"Person","name":"{{ site.display_full_name|escapejs }}"},"publisher":{"@type":"Organization","name":"{{ site.brand_name|escapejs }}"}}
+</script>
+{% endblock %}
+
+{% block content %}
+<article class="article">
+  <div class="section article-head">
+    <a class="back-link" href="{% url 'blog_list' %}"><svg aria-hidden="true"><use href="#icon-arrow"></use></svg>{% t "blog.back" %}</a>
+    <p class="eyebrow reveal">
+      {% if article.category %}{{ article.category.display_name }}<span aria-hidden="true">·</span>{% endif %}
+      <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|ldate:"M j, Y" }}</time>
+      <span aria-hidden="true">·</span>{{ article.reading_minutes|localize_number }} {% t "common.min_read" %}
+    </p>
+    <h1 class="reveal">{{ article.display_title }}</h1>
+    <p class="lead reveal">{{ article.display_excerpt }}</p>
+  </div>
+
+  {% if article.cover_image %}
+  <figure class="detail-cover">
+    <img src="{{ article.cover_image.url }}" alt="{{ article.display_title }}" loading="eager" decoding="async">
+  </figure>
+  {% endif %}
+
+  <div class="article-layout section">
+    <div class="prose article-prose">
+      {% for paragraph in article.body_paragraphs %}<p>{{ paragraph }}</p>{% empty %}<p class="muted-note">{% t "common.placeholder_notice" %}</p>{% endfor %}
+
+      {% if article.tags.all %}
+      <div class="article-tags">
+        <span class="tag-label">{% t "blog.tags" %}</span>
+        {% for tag in article.tags.all %}<a class="chip chip-ghost" href="{% url 'blog_list' %}?tag={{ tag.slug|urlencode }}">{{ tag.display_name }}</a>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="article-aside">
+      <div class="share-box reveal">
+        <h2>{% t "blog.share" %}</h2>
+        <ul class="share-list">
+          <li><a href="{{ share_links.x }}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-x"></use></svg><span>{% t "blog.share_x" %}</span></a></li>
+          <li><a href="{{ share_links.linkedin }}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-linkedin"></use></svg><span>{% t "blog.share_linkedin" %}</span></a></li>
+          <li><a href="{{ share_links.whatsapp }}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-whatsapp"></use></svg><span>{% t "blog.share_whatsapp" %}</span></a></li>
+          <li><a href="{{ share_links.email }}"><svg aria-hidden="true"><use href="#icon-mail"></use></svg><span>{% t "blog.share_email" %}</span></a></li>
+        </ul>
+        <button class="copy-link" type="button" data-copy-url="{{ absolute_url }}" data-copied-label="{% t 'common.copied' %}" data-copy-prompt="{% t 'common.copy_link_prompt' %}">
+          <svg aria-hidden="true"><use href="#icon-globe"></use></svg>
+          <span>{% t "common.copy_link" %}</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  {% if previous_article or next_article %}
+  <nav class="section article-nav" aria-label="{% t 'common.related' %}">
+    {% if previous_article %}
+    <a class="article-nav-link prev" href="{{ previous_article.get_absolute_url }}">
+      <span class="nav-dir">{% t "blog.prev" %}</span>
+      <span class="nav-title">{{ previous_article.display_title }}</span>
+    </a>
+    {% endif %}
+    {% if next_article %}
+    <a class="article-nav-link next" href="{{ next_article.get_absolute_url }}">
+      <span class="nav-dir">{% t "blog.next" %}</span>
+      <span class="nav-title">{{ next_article.display_title }}</span>
+    </a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  {% if related_articles %}
+  <section class="section related">
+    <div class="section-head">
+      <h2>{% t "blog.related" %}</h2>
+      <a class="under-link" href="{% url 'blog_list' %}">{% t "common.view_all" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+    </div>
+    <div class="article-grid">
+      {% for item in related_articles %}
+        {% include "partials/article_card.html" with article=item index=forloop.counter %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

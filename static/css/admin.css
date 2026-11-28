@@ -1,0 +1,97 @@
+/* Branded touches for the Django admin (preview thumbnails, skill bars). */
+
+:root {
+  --admin-gold: #c9a96a;
+}
+
+.admin-thumb {
+  display: block;
+  width: 88px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(120, 100, 60, 0.25);
+  background: #f4f1ea;
+}
+
+.admin-thumb-wide {
+  width: 240px;
+  height: 126px;
+}
+
+.admin-muted {
+  color: #999;
+}
+
+.admin-bar {
+  display: inline-block;
+  width: 90px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(120, 100, 60, 0.18);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.admin-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #b08d4f, #d9bd84);
+}
+
+.admin-bar-value {
+  margin-inline-start: 8px;
+  font-size: 11px;
+  color: #777;
+  vertical-align: middle;
+}
+
+/* Slight gold accent on section headers */
+.module h2,
+.module caption,
+.inline-group h2 {
+  background: #1d1b16;
+  color: #f2efe6;
+}
+
+#header {
+  background: #14120f;
+  border-bottom: 3px solid var(--admin-gold);
+}
+
+#branding h1,
+#branding h1 a:link,
+#branding h1 a:visited {
+  color: #f6f2e9;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+
+div.breadcrumbs {
+  background: #221f19;
+  color: #d9cfae;
+}
+
+div.breadcrumbs a {
+  color: #d9cfae;
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+  background: #1d1b16;
+}
+
+.button.default,
+input[type="submit"].default,
+.submit-row input.default {
+  background: #a9853f;
+}
+
+.button.default:hover,
+input[type="submit"].default:hover {
+  background: #8f6f31;
+}

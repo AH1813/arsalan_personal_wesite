@@ -1,0 +1,9 @@
+# Optional PostgreSQL driver.
+#
+# The project runs on SQLite out of the box. Install this file in addition to
+# requirements.txt when you configure DB_ENGINE (see .env.example):
+#
+#   pip install -r requirements.txt -r requirements-postgres.txt
+#
+# psycopg 3 is the driver Django 5.x expects for django.db.backends.postgresql.
+psycopg[binary]==3.2.10

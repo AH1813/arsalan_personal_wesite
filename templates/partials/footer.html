@@ -1,0 +1,44 @@
+{% load portfolio_tags %}
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="{% url 'home' %}" aria-label="{{ site.brand_name }} — {% t 'nav.home' %}">
+        <span class="brand-word">{{ site.brand_name }}</span><span class="brand-dot" aria-hidden="true">.</span>
+      </a>
+      <p class="footer-tagline">{% if site.display_footer_note %}{{ site.display_footer_note }}{% else %}{% t "footer.tagline_fallback" %}{% endif %}</p>
+      {% if site.email %}
+      <a class="footer-mail" href="mailto:{{ site.email }}">{{ site.email }}</a>
+      {% endif %}
+    </div>
+
+    <nav class="footer-col" aria-label="{% t 'footer.explore' %}">
+      <h2 class="footer-heading">{% t "footer.explore" %}</h2>
+      <ul>
+        {% for item in nav_items %}<li><a href="{{ item.url }}">{% t item.label_key %}</a></li>{% endfor %}
+      </ul>
+    </nav>
+
+    <div class="footer-col">
+      <h2 class="footer-heading">{% t "footer.elsewhere" %}</h2>
+      {% if social_links %}
+      <ul class="social-list">
+        {% for link in social_links %}
+        <li>
+          <a href="{{ link.url }}"{% if not link.is_mail %} target="_blank" rel="noopener noreferrer"{% endif %}>
+            <svg class="social-icon" aria-hidden="true"><use href="#icon-{{ link.platform }}"></use></svg>
+            <span>{{ link.display_label }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="footer-empty">{% t "common.placeholder_notice" %}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© {{ current_year|localize_number }} {{ site.brand_name }}. {% t "footer.rights" %}</p>
+    <p class="footer-meta">{% t "footer.built_with" %}</p>
+  </div>
+</footer>

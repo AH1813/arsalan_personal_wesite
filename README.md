@@ -1,45 +1,250 @@
 # ARSALAN — Personal Website
 
-A premium, responsive personal website starter built with Django.
+A complete, production-ready personal brand website built with Django: bilingual
+(English / Persian with RTL), light and dark themes, a portfolio, a journal, a
+contact pipeline and a content studio in Django Admin.
 
-## Included
-- Home page with premium black-and-gold visual identity
-- About, projects, blog, and contact sections
-- Django admin for managing projects and articles
-- Contact form that stores messages in the database
-- Persian/English-ready layout (initial content is English; edit templates for Persian)
-- Responsive design, accessible navigation, and reduced-motion support
+The brand name is **ARSALAN**. Every personal detail is editable from the admin —
+nothing about the owner's life, education, employment or accounts is invented in
+code. Where a fact is missing, the site shows an intentional placeholder instead
+of an empty gap.
 
-## Run locally (Windows PowerShell)
+---
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
-```
+## 1. What is included
 
-Open http://127.0.0.1:8000 and admin at http://127.0.0.1:8000/admin/.
+| Area | Implementation |
+| --- | --- |
+| Pages | Home, About, Projects (list + detail), Journal (list + detail), Contact, custom 400/403/404/500 |
+| Visual identity | Premium black & gold design system, Playfair Display + DM Sans + Vazirmatn, reveal animations, hover states |
+| Themes | Dark (default) and light, persisted in `localStorage`, applied before first paint (no flash) |
+| Languages | English at `/…`, Persian at `/fa/…` with full RTL, language-aware typography, persisted by URL |
+| Portfolio | Categories, technologies, cover images, live demo + source links, featured flag, publishing workflow, related projects |
+| Journal | Categories, tags, full-text search, filters, reading time, related articles, share links, previous/next |
+| Contact | Model-form validation, honeypot, signed timestamp, session rate limiting, success/error states, optional email notification |
+| Admin | Branded “ARSALAN Studio”, image previews, inline social links, filters, search, bulk publish/feature actions, read-only inbox |
+| SEO | Unique titles/descriptions, canonical URLs, hreflang alternates, Open Graph + Twitter cards, JSON-LD, XML sitemap, robots.txt |
+| Security | Env-based secret key, `DEBUG=False` by default, HTTPS redirect and secure cookies in production, opt-in HSTS, no implicit `X-Forwarded-Proto` trust, CSRF origins, upload validation, no hardcoded secrets |
+| Quality | 153 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data and admin |
 
-## Run locally (Linux/macOS)
+---
+
+## 2. Requirements
+
+* Python 3.10+ (developed on 3.12)
+* `pip`
+* No database server needed for local work — SQLite is used by default
+
+---
+
+## 3. Quick start
 
 ```bash
+# 1. Create and activate a virtual environment
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+
+# 2. Install dependencies
 pip install -r requirements.txt
+
+# 3. Create your local environment file
+cp .env.example .env
+#    then edit .env and set SECRET_KEY + DEBUG=True
+
+# 4. Create the database
 python manage.py migrate
+
+# 5. Create your admin account
 python manage.py createsuperuser
+
+# 6. Run the site
 python manage.py runserver
 ```
 
-## Before publishing
-1. Set `DEBUG=False`.
-2. Set a strong `SECRET_KEY` and correct `ALLOWED_HOSTS`.
-3. Configure HTTPS, secure cookies, email, and a production database.
-4. Run `python manage.py check --deploy`.
-5. Add your real biography, email, social links, profile image, and project details.
-6. Replace the sample project content and add your own images.
+* Website: <http://127.0.0.1:8000/>
+* Persian: <http://127.0.0.1:8000/fa/>
+* Admin: <http://127.0.0.1:8000/admin/>
 
-This is a clean starter project, not a deployed website. No personal contact details or profile photos have been invented.
+### Optional: demo content
+
+An empty database shows elegant “coming soon” states so nothing looks broken.
+To review the full design immediately:
+
+```bash
+python manage.py seed_demo
+```
+
+This creates **sample** projects, articles and skills — clearly labelled as demo
+content. Replace or delete them in Django Admin before publishing.
+
+---
+
+## 4. Environment variables
+
+All configuration is read from the environment (or from `.env`, which is
+git-ignored). See [`.env.example`](.env.example) for the full list.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SECRET_KEY` | generated locally | **Required in production.** Placeholder values are rejected. |
+| `DEBUG` | `False` | `True` only on your machine. |
+| `ALLOWED_HOSTS` | `127.0.0.1,localhost,[::1]` | Comma separated hostnames. |
+| `CSRF_TRUSTED_ORIGINS` | – | Needed for HTTPS custom domains, e.g. `https://arsalan.com`. |
+| `TIME_ZONE` | `Europe/Berlin` | Server time zone. |
+| `CONTACT_NOTIFY_EMAIL` | – | Optional inbox for new contact messages. |
+| `DB_ENGINE`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | SQLite | Optional PostgreSQL configuration; install `requirements-postgres.txt` first. |
+| `SECURE_SSL_REDIRECT` | `True` when `DEBUG=False` | Redirects HTTP to HTTPS. |
+| `SECURE_HSTS_SECONDS` | `0` (off) | HSTS is **opt-in**: start with an hour and raise it once HTTPS is proven. |
+| `SECURE_HSTS_INCLUDE_SUBDOMAINS`, `SECURE_HSTS_PRELOAD` | `False` | Only enable when *every* subdomain is HTTPS-only. |
+| `USE_X_FORWARDED_PROTO` | `False` | Enable only behind a trusted reverse proxy that sets `X-Forwarded-Proto` itself. |
+
+Without a `SECRET_KEY`, a random key is generated once into `.secret_key`
+(git-ignored) so local sessions survive restarts. `python manage.py check
+--deploy` reports an **error** if that fallback is ever used in production.
+
+---
+
+## 5. Editing your content
+
+Everything is managed from `/admin/` — no code changes required.
+
+**Website content → Site settings** (a single object):
+
+* Brand name, full name, professional title
+* Homepage hero: eyebrow, headline + highlighted part, introduction
+* About teaser, full biography, personal motto
+* Availability, location, public email/phone, résumé link
+* Footer note and default meta description
+* Social preview image
+* Inline **social links** (platform, URL, order, visibility)
+
+**Projects** — title (EN/FA), slug, summary, case study, cover image, category,
+technologies, live demo URL, source URL, featured flag, publish date.
+
+**Articles** — title, slug, excerpt, body, cover image, category, tags, draft or
+published state, publish date.
+
+**Skills**, **Timeline entries** (work / education / achievement) — name,
+category, proficiency, ordering.
+
+**Contact messages** — read-only inbox, unread count in the list title, bulk
+mark-as-read.
+
+### Bilingual content
+
+Each content field has an English field and a `_fa` companion. Persian pages use
+the `_fa` value when present and fall back to English when it is empty, so a
+half-translated site never shows blank text.
+
+### Languages and URLs
+
+* English: `/`, `/about/`, `/projects/`, `/journal/`, `/contact/`
+* Persian: `/fa/`, `/fa/about/`, `/fa/projects/`, `/fa/journal/`, `/fa/contact/`
+* The switcher keeps the current page and query string.
+* Interface strings live in [`portfolio/i18n.py`](portfolio/i18n.py) — one
+  dictionary per language, no compiled catalogues required.
+
+### Themes
+
+Dark is the default. The toggle stores the choice in `localStorage`; a small
+inline script applies it before the first paint, so there is no flash of the
+wrong theme. If nothing is stored, `prefers-color-scheme` is respected.
+
+---
+
+## 6. Project structure
+
+```
+config/                 Django project (settings, root URLs, WSGI/ASGI)
+portfolio/
+  admin.py              Branded admin, previews, actions
+  checks.py             Production readiness checks
+  context_processors.py Site settings, navigation, language metadata
+  forms.py              Spam-resistant contact form
+  i18n.py               English + Persian interface catalogue
+  langtools.py          Language switch / hreflang helpers
+  models.py             Content models (bilingual, publishing workflow)
+  sitemaps.py           Bilingual XML sitemap
+  views.py              Public views + error handlers
+  templatetags/         {% t %}, language switch, query string helpers
+  tests/                92 tests
+  management/commands/  seed_demo
+templates/              base, partials, pages, error pages
+static/                 css/site.css, js/site.js, img/, css/admin.css
+```
+
+---
+
+## 7. Running the checks
+
+```bash
+python manage.py check          # system checks
+python manage.py makemigrations # no changes expected
+python manage.py migrate
+python manage.py test           # 153 tests
+python manage.py check --deploy # production hardening review
+```
+
+With `DEBUG=False`, `check --deploy` reports two intentional warnings:
+
+* `portfolio.W001` — no `CONTACT_NOTIFY_EMAIL` configured (messages are still
+  stored; the notification is optional).
+* `security.W004` — `SECURE_HSTS_SECONDS` is still `0`. HSTS is deliberately
+  opt-in; enable it (starting small, e.g. `SECURE_HSTS_SECONDS=3600`) once the
+  whole domain, including subdomains, is HTTPS-only. Preload stays off because
+  it is hard to undo.
+
+---
+
+## 8. Deployment
+
+```bash
+# on the server
+pip install -r requirements.txt
+# pip install -r requirements-postgres.txt   # only when using PostgreSQL
+export SECRET_KEY='…'          # a long random value
+export DEBUG=False
+export ALLOWED_HOSTS='arsalan.com,www.arsalan.com'
+export CSRF_TRUSTED_ORIGINS='https://arsalan.com,https://www.arsalan.com'
+python manage.py migrate
+python manage.py collectstatic --noinput
+python manage.py createsuperuser
+gunicorn config.wsgi:application --bind 0.0.0.0:8000
+```
+
+* Static files are served by **WhiteNoise** with compression, so no separate web
+  server configuration is required for `/static/`.
+* Uploaded images live in `media/` — point your reverse proxy (nginx, Caddy) at
+  that directory, and keep it on persistent storage.
+* Terminate TLS at the proxy and forward `X-Forwarded-Proto: https`; set
+  `USE_X_FORWARDED_PROTO=True` so Django trusts that header. It is off by
+  default, because trusting a client-supplied header lets anyone claim their
+  request arrived over HTTPS.
+* HSTS is off by default. Enable `SECURE_HSTS_SECONDS` once HTTPS is proven and
+  keep `SECURE_HSTS_INCLUDE_SUBDOMAINS` off unless every subdomain is HTTPS.
+* PostgreSQL is recommended for real traffic — install
+  `requirements-postgres.txt` and set the `DB_*` variables.
+* Review [`DEPLOYMENT_CHECKLIST.md`](DEPLOYMENT_CHECKLIST.md) before going live.
+
+---
+
+## 9. Personal information still to add
+
+These are intentionally **not invented** — add them in Django Admin → Site
+settings (and in Projects / Articles / Timeline):
+
+1. Full name, professional title, short introduction and full biography
+2. Availability status, location, public email address (and phone, if wanted)
+3. Résumé PDF link
+4. Real projects with screenshots, demos and source links
+5. Work experience, education and achievements
+6. Social accounts (the footer and contact page hide the section until you add
+   at least one link)
+7. Real articles, and replacement of the optional demo content
+8. A 1200×630 social preview image and your own project images
+
+---
+
+## 10. License
+
+Personal project — content and identity belong to the site owner.

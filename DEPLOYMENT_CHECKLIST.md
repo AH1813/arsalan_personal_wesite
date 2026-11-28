@@ -1,10 +1,60 @@
 # Deployment checklist
 
-- [ ] Install dependencies from `requirements.txt`.
-- [ ] Run `python manage.py migrate`.
-- [ ] Create an admin account with `python manage.py createsuperuser`.
-- [ ] Add projects and articles in `/admin/`.
-- [ ] Replace placeholder copy and add real biography/contact/social links.
-- [ ] Configure production secret key, `DEBUG=False`, and `ALLOWED_HOSTS`.
-- [ ] Configure static/media serving and HTTPS on the hosting provider.
-- [ ] Run `python manage.py check --deploy`.
+## Before you deploy
+
+- [ ] Copy `.env.example` to `.env` and set a real `SECRET_KEY`
+      (`python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"`).
+- [ ] Set `DEBUG=False`.
+- [ ] Set `ALLOWED_HOSTS` to your real hostnames (comma separated, no scheme).
+- [ ] Set `CSRF_TRUSTED_ORIGINS` to your HTTPS origins.
+- [ ] Configure `DB_*` variables if you use PostgreSQL instead of SQLite, and
+      install its driver: `pip install -r requirements.txt -r requirements-postgres.txt`.
+- [ ] Set `CONTACT_NOTIFY_EMAIL` if you want email notifications for messages.
+- [ ] Install dependencies: `pip install -r requirements.txt` (versions are
+      pinned to the tested release).
+
+## Database
+
+- [ ] `python manage.py migrate`
+- [ ] `python manage.py createsuperuser`
+- [ ] Create Site settings, projects, articles, skills and timeline entries in `/admin/`.
+- [ ] Remove or replace the demo content if you ran `python manage.py seed_demo`.
+
+## Static & media
+
+- [ ] `python manage.py collectstatic --noinput`
+- [ ] Make sure `media/` is on persistent storage and served by your web server.
+- [ ] Confirm `/static/css/site.css` loads with a 200 response in production.
+
+## Server
+
+- [ ] Run `gunicorn config.wsgi:application --bind 0.0.0.0:8000` behind a reverse proxy.
+- [ ] Serve HTTPS and forward `X-Forwarded-Proto: https`, then set
+      `USE_X_FORWARDED_PROTO=True`. Leave it `False` unless the proxy overwrites
+      the header; otherwise visitors can spoof HTTPS.
+- [ ] Enable HSTS only after HTTPS works everywhere. Start with a short policy
+      and raise it gradually:
+      `SECURE_HSTS_SECONDS=3600` → `86400` → `31536000`.
+      Add `SECURE_HSTS_INCLUDE_SUBDOMAINS=True` only when every subdomain is
+      HTTPS-only. `SECURE_HSTS_PRELOAD=True` only if you intend to submit to the
+      browser preload list — it is very hard to undo.
+- [ ] Keep `.env`, `.secret_key`, `db.sqlite3` and `media/` out of version control.
+
+## Verification
+
+- [ ] `python manage.py check --deploy` — no errors.
+- [ ] `python manage.py test` — all 153 tests pass.
+- [ ] `python manage.py makemigrations --check --dry-run` — no missing migrations.
+- [ ] Home, About, Projects, Journal, Contact load over HTTPS.
+- [ ] `/fa/` renders right-to-left and the switcher preserves the page.
+- [ ] Theme toggle survives a refresh with no flash.
+- [ ] Submit the contact form; the message appears in the admin inbox.
+- [ ] `/sitemap.xml` and `/robots.txt` return the production domain.
+- [ ] `/admin/` is reachable and only your account can sign in.
+- [ ] Check the 404 page by visiting a non-existent URL.
+
+## Content
+
+- [ ] Replace every clearly marked placeholder in Site settings.
+- [ ] Add your social links (they stay hidden until at least one exists).
+- [ ] Upload a 1200×630 social preview image.

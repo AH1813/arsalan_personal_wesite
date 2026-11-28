@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load portfolio_tags %}
+
+{% block title %}{% t "seo.contact_title" %} — {{ site.brand_name }}{% endblock %}
+{% block meta_description %}{% t "contact.lead" %}{% endblock %}
+{% block og_title %}{% t "seo.contact_title" %} — {{ site.brand_name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero section">
+  <p class="eyebrow reveal"><span class="pulse" aria-hidden="true"></span>{% t "contact.eyebrow" %}</p>
+  <h1 class="reveal">{% t "contact.title" %}</h1>
+  <p class="lead reveal">{% t "contact.lead" %}</p>
+</section>
+
+<section class="section contact-layout" id="message-form">
+  <aside class="contact-details reveal">
+    <h2>{% t "contact.details_label" %}</h2>
+    <dl class="profile-list">
+      {% if site.email %}
+      <div>
+        <dt>{% t "contact.email_label" %}</dt>
+        <dd><a href="mailto:{{ site.email }}">{{ site.email }}</a></dd>
+      </div>
+      {% endif %}
+      <div>
+        <dt>{% t "contact.availability_label" %}</dt>
+        <dd><span class="status-dot" aria-hidden="true"></span>{{ site.display_availability_status }}</dd>
+      </div>
+      <div>
+        <dt>{% t "contact.location_label" %}</dt>
+        <dd>{{ site.display_location }}</dd>
+      </div>
+    </dl>
+
+    {% if social_links %}
+    <div class="contact-social">
+      <h3>{% t "contact.social_label" %}</h3>
+      <ul class="social-list">
+        {% for link in social_links %}
+        <li>
+          <a href="{{ link.url }}"{% if not link.is_mail %} target="_blank" rel="noopener noreferrer"{% endif %}>
+            <svg class="social-icon" aria-hidden="true"><use href="#icon-{{ link.platform }}"></use></svg>
+            <span>{{ link.display_label }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <p class="contact-note">{% t "contact.response_note" %}</p>
+  </aside>
+
+  <div class="contact-form-wrap reveal">
+    <h2>{% t "contact.form_label" %}</h2>
+
+    {% if form.errors %}
+    <div class="alert alert-error" role="alert">
+      <strong>{% t "form.fix_errors" %}</strong>
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      {% for error in form.timestamp.errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <form class="contact-form" method="post" action="{% url 'contact' %}" data-contact-form>
+      {% csrf_token %}
+      {{ form.timestamp }}
+
+      <div class="hp-field-wrap" aria-hidden="true">
+        <label for="{{ form.website.id_for_label }}">{% t "form.honeypot" %}</label>
+        {{ form.website }}
+      </div>
+
+      <div class="form-row">
+        <div class="field{% if form.name.errors %} has-error{% endif %}">
+          <label for="{{ form.name.id_for_label }}">{{ form.name.label }} <span class="req" aria-hidden="true">*</span></label>
+          {{ form.name }}
+          {% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field{% if form.email.errors %} has-error{% endif %}">
+          <label for="{{ form.email.id_for_label }}">{{ form.email.label }} <span class="req" aria-hidden="true">*</span></label>
+          {{ form.email }}
+          {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <div class="field{% if form.subject.errors %} has-error{% endif %}">
+        <label for="{{ form.subject.id_for_label }}">{{ form.subject.label }} <span class="opt">({% t "form.optional" %})</span></label>
+        {{ form.subject }}
+        {% for error in form.subject.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field{% if form.message.errors %} has-error{% endif %}">
+        <label for="{{ form.message.id_for_label }}">{{ form.message.label }} <span class="req" aria-hidden="true">*</span></label>
+        {{ form.message }}
+        {% for error in form.message.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="form-footer">
+        <button class="button button-gold" type="submit" data-submit>
+          <span class="btn-label" data-loading-label="{% t 'form.sending' %}">{% t "form.send" %}</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <svg aria-hidden="true"><use href="#icon-arrow"></use></svg>
+        </button>
+        <p class="form-note">{% t "contact.required_note" %}<br>{% t "contact.spam_note" %}</p>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

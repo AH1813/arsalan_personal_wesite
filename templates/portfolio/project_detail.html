@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load portfolio_tags %}
+
+{% block title %}{{ project.display_title }} — {{ site.brand_name }}{% endblock %}
+{% block meta_description %}{{ project.display_summary }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ project.display_title }} — {{ site.brand_name }}{% endblock %}
+{% block og_description %}{{ project.display_summary }}{% endblock %}
+{% block canonical %}{{ request.build_absolute_uri }}{% endblock %}
+{% block twitter_card %}{% if project.cover_image %}summary_large_image{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image %}{% if project.cover_image %}
+<meta property="og:image" content="{{ absolute_host }}{{ project.cover_image.url }}">
+<meta name="twitter:image" content="{{ absolute_host }}{{ project.cover_image.url }}">
+{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"CreativeWork","name":"{{ project.display_title|escapejs }}","description":"{{ project.display_summary|escapejs }}","url":"{{ request.build_absolute_uri|escapejs }}","inLanguage":"{{ current_language }}"}
+</script>
+{% endblock %}
+
+{% block content %}
+<article class="detail">
+  <div class="section detail-head">
+    <a class="back-link" href="{% url 'project_list' %}"><svg aria-hidden="true"><use href="#icon-arrow"></use></svg>{% t "projects.back" %}</a>
+    <p class="eyebrow reveal">
+      {% if project.category %}{{ project.category.display_name }}{% else %}{% t "projects.eyebrow" %}{% endif %}
+      <span aria-hidden="true">·</span>
+      <time datetime="{{ project.published_at|date:'c' }}">{{ project.published_at|ldate:"M Y" }}</time>
+    </p>
+    <h1 class="reveal">{{ project.display_title }}</h1>
+    <p class="lead reveal">{{ project.display_summary }}</p>
+    <div class="detail-actions reveal">
+      {% if project.live_url %}
+      <a class="button button-gold" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">{% t "common.live_demo" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+      {% endif %}
+      {% if project.source_url %}
+      <a class="button button-outline" href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer">{% t "common.source_code" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if project.cover_image %}
+  <figure class="detail-cover">
+    <img src="{{ project.cover_image.url }}" alt="{{ project.display_title }}" loading="eager" decoding="async">
+  </figure>
+  {% endif %}
+
+  <div class="section detail-layout">
+    <div class="prose">
+      <h2 class="prose-heading">{% t "projects.detail_overview" %}</h2>
+      {% for paragraph in project.description_paragraphs %}<p>{{ paragraph }}</p>{% empty %}<p class="muted-note">{% t "projects.placeholder_notice" %}</p>{% endfor %}
+    </div>
+
+    <aside class="detail-aside reveal">
+      <h2>{% t "projects.detail_meta" %}</h2>
+      <dl>
+        {% if project.category %}
+        <div><dt>{% t "common.category" %}</dt><dd><a href="{% url 'project_list' %}?category={{ project.category.slug|urlencode }}">{{ project.category.display_name }}</a></dd></div>
+        {% endif %}
+        <div><dt>{% t "blog.published_on" %}</dt><dd>{{ project.published_at|ldate:"M j, Y" }}</dd></div>
+        {% if technologies %}
+        <div><dt>{% t "common.technologies" %}</dt><dd class="tag-row">{% for tech in technologies %}<span class="chip chip-ghost">{{ tech.display_name }}</span>{% endfor %}</dd></div>
+        {% endif %}
+      </dl>
+      {% if project.live_url or project.source_url %}
+      <div class="aside-links">
+        {% if project.live_url %}<a class="under-link" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">{% t "common.live_demo" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>{% endif %}
+        {% if project.source_url %}<a class="under-link" href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer">{% t "common.source_code" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>{% endif %}
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+
+  {% if related_projects %}
+  <section class="section related">
+    <div class="section-head">
+      <h2>{% t "projects.related" %}</h2>
+      <a class="under-link" href="{% url 'project_list' %}">{% t "common.view_all" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+    </div>
+    <div class="project-grid">
+      {% for item in related_projects %}
+        {% include "partials/project_card.html" with project=item index=forloop.counter %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

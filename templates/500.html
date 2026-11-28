@@ -1,0 +1,21 @@
+{% load static portfolio_tags %}<!doctype html>
+<html lang="{{ current_language|default:'en' }}" dir="{{ language_direction|default:'ltr' }}" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% t "errors.500_title" %} — {{ site.brand_name|default:"ARSALAN" }}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body class="lang-{{ current_language|default:'en' }}">
+  <main id="main" class="error-page section">
+    <p class="error-code" aria-hidden="true">500</p>
+    <h1>{% t "errors.500_title" %}</h1>
+    <p class="lead">{% t "errors.500_body" %}</p>
+    <div class="error-actions">
+      <a class="button button-gold" href="/">{% t "errors.back_home" %}</a>
+    </div>
+  </main>
+</body>
+</html>

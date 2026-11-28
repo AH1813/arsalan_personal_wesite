@@ -1,0 +1,30 @@
+{% load portfolio_tags %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="{% t 'common.page' %}">
+  {% if page_obj.has_previous %}
+    <a class="page-link page-prev" href="{% query_string page=page_obj.previous_page_number %}">{% t "common.previous" %}</a>
+  {% else %}
+    <span class="page-link is-disabled" aria-disabled="true">{% t "common.previous" %}</span>
+  {% endif %}
+
+  <ol class="page-numbers">
+    {% for num in page_obj.paginator.page_range %}
+      {% if num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+        <li>
+          {% if num == page_obj.number %}
+            <span class="page-number is-current" aria-current="page">{{ num }}</span>
+          {% else %}
+            <a class="page-number" href="{% query_string page=num %}">{{ num }}</a>
+          {% endif %}
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ol>
+
+  {% if page_obj.has_next %}
+    <a class="page-link page-next" href="{% query_string page=page_obj.next_page_number %}">{% t "common.next" %}</a>
+  {% else %}
+    <span class="page-link is-disabled" aria-disabled="true">{% t "common.next" %}</span>
+  {% endif %}
+</nav>
+{% endif %}

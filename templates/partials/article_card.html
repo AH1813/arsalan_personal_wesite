@@ -1,0 +1,24 @@
+{% load portfolio_tags %}
+<article class="article-card reveal">
+  <a class="card-link" href="{{ article.get_absolute_url }}">
+    <div class="article-media" data-shade="{{ index|default:1 }}">
+      {% if article.cover_image %}
+        <img src="{{ article.cover_image.url }}" alt="{{ article.display_title }}" loading="lazy" decoding="async">
+      {% else %}
+        <div class="media-placeholder" aria-hidden="true">
+          <span class="media-letter">{{ article.initial }}</span>
+        </div>
+      {% endif %}
+    </div>
+    <div class="article-body">
+      <div class="article-meta">
+        <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|ldate:"M j, Y" }}</time>
+        <span aria-hidden="true">·</span>
+        <span>{% t "common.reading_time" minutes=article.reading_minutes %}</span>
+      </div>
+      <h3>{{ article.display_title }}</h3>
+      <p>{{ article.display_excerpt }}</p>
+      <span class="text-link">{% t "common.read_more" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+    </div>
+  </a>
+</article>

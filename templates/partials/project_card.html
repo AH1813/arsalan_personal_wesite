@@ -1,0 +1,27 @@
+{% load portfolio_tags %}
+<article class="project-card reveal">
+  <a class="card-link" href="{{ project.get_absolute_url }}">
+    <div class="project-media" data-shade="{{ index|default:1 }}">
+      {% if project.cover_image %}
+        <img src="{{ project.cover_image.url }}" alt="{{ project.display_title }}" loading="lazy" decoding="async">
+      {% else %}
+        <div class="media-placeholder" aria-hidden="true">
+          <span class="media-index">{{ index|default:1|stringformat:"02d" }}</span>
+          <span class="media-letter">{{ project.initial }}</span>
+        </div>
+      {% endif %}
+      {% if project.featured %}<span class="badge badge-gold">{% t "common.featured" %}</span>{% endif %}
+    </div>
+    <div class="project-body">
+      <div class="project-heading">
+        <h3>{{ project.display_title }}</h3>
+        <span class="card-arrow" aria-hidden="true"><svg><use href="#icon-arrow"></use></svg></span>
+      </div>
+      <p>{{ project.display_summary }}</p>
+      <div class="card-meta">
+        {% if project.category %}<span class="chip">{{ project.category.display_name }}</span>{% endif %}
+        {% for tech in project.technologies.all|slice:":3" %}<span class="chip chip-ghost">{{ tech.display_name }}</span>{% endfor %}
+      </div>
+    </div>
+  </a>
+</article>
