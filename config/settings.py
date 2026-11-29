@@ -174,6 +174,14 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# The live preview of the development environment embeds this server in an
+# iframe served from a different origin. ``X-Frame-Options: DENY`` (the
+# production default, see below) makes that frame a blank white page, so the
+# middleware that emits the header is left out while DEBUG is explicitly on.
+# Production middleware is untouched.
+if DEBUG:
+    MIDDLEWARE.remove("django.middleware.clickjacking.XFrameOptionsMiddleware")
+
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
@@ -323,6 +331,8 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "ARSALAN <no-reply@localhost>")
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+# Clickjacking protection: frames are refused everywhere except the local
+# DEBUG server, where the preview middleware entry is omitted (see MIDDLEWARE).
 X_FRAME_OPTIONS = "DENY"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"

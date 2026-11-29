@@ -60,7 +60,9 @@
       <div class="portrait-plate">
         <div class="portrait-frame">
           {% if portrait_url %}
-          <img class="portrait-img" src="{{ portrait_url }}" alt="{% t 'home.portrait_alt' name=site.display_full_name %}" width="900" height="1200" fetchpriority="high" decoding="async">
+          {# Intrinsic size of the owner's photo: the frame reserves its own
+             aspect ratio, these stop the browser from guessing another one. #}
+          <img class="portrait-img" src="{{ portrait_url }}" alt="{% t 'home.portrait_alt' name=site.display_full_name %}" width="795" height="1280" fetchpriority="high" decoding="async">
           {% else %}
           <div class="portrait-emblem" aria-hidden="true">
             <span class="emblem-mark">

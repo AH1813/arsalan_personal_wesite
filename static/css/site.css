@@ -946,10 +946,18 @@ em {
 .portrait-img {
   position: absolute;
   inset: 0;
-  width: auto;
-  height: auto;
+  /* The image must be exactly the size of the frame's inner box, otherwise its
+     natural ratio wins, it overflows, and object-fit has nothing to crop. */
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: 50% 18%;
+  /* The photo is 795x1280 with the head in the upper third. Anchoring the
+     crop near the top and adding a slight optical zoom frames the face,
+     sunglasses and hair inside the cut-corner plate. Never mirrored: the
+     zoom is uniform and no negative scale is applied in either direction. */
+  object-position: 50% 6%;
+  transform: scale(1.16);
+  transform-origin: 50% 4%;
   background: #0d0d0f;
 }
 
