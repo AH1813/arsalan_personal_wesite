@@ -152,34 +152,47 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
         default="Arsalan",
         help_text="Shown in the hero, footer and page metadata.",
     )
-    full_name_fa = models.CharField(max_length=120, blank=True)
+    full_name_fa = models.CharField(max_length=120, blank=True, default="ارسلان")
     job_title = models.CharField(
         max_length=140,
-        default="Software developer — add your title in Site settings",
+        default="Software Developer",
         help_text="Short professional label, e.g. “Full-stack Django developer”.",
     )
-    job_title_fa = models.CharField(max_length=140, blank=True)
+    job_title_fa = models.CharField(
+        max_length=140,
+        blank=True,
+        default="توسعه‌دهنده نرم‌افزار",
+    )
 
     hero_eyebrow = models.CharField(
         max_length=120, default="Personal website · Portfolio"
     )
-    hero_eyebrow_fa = models.CharField(max_length=120, blank=True)
-    hero_title = models.CharField(max_length=120, default="Ideas into")
-    hero_title_fa = models.CharField(max_length=120, blank=True)
+    hero_eyebrow_fa = models.CharField(
+        max_length=120, blank=True, default="وب‌سایت شخصی · نمونه‌کارها"
+    )
+    hero_title = models.CharField(max_length=120, default="Turning ideas into")
+    hero_title_fa = models.CharField(max_length=120, blank=True, default="ایده‌ها را به")
     hero_title_accent = models.CharField(
         max_length=120,
-        default="experiences.",
+        default="reality.",
         help_text="The highlighted (gold) part of the headline.",
     )
-    hero_title_accent_fa = models.CharField(max_length=120, blank=True)
+    hero_title_accent_fa = models.CharField(
+        max_length=120, blank=True, default="واقعیت تبدیل می‌کنم."
+    )
     hero_lead = models.TextField(
         default=(
             "I’m Arsalan. This is my corner of the internet — a place for my work, "
-            "thoughts and experiments. Edit this introduction in Django Admin → "
-            "Site settings."
+            "thoughts and experiments."
         )
     )
-    hero_lead_fa = models.TextField(blank=True)
+    hero_lead_fa = models.TextField(
+        blank=True,
+        default=(
+            "من ارسلان هستم. این گوشه‌ای از اینترنت است — جایی برای کار، "
+            "اندیشه و آزمایش‌هایم."
+        ),
+    )
 
     about_short = models.TextField(
         default=(
@@ -188,7 +201,13 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
         ),
         help_text="Homepage “About” teaser (2–3 sentences).",
     )
-    about_short_fa = models.TextField(blank=True)
+    about_short_fa = models.TextField(
+        blank=True,
+        default=(
+            "این معرفی کوتاه را با چند خط درباره آنچه می‌سازید و اکنون به چه "
+            "چیزی کنجکاوید جایگزین کنید."
+        ),
+    )
     biography = models.TextField(
         default=(
             "Your biography goes here. Use Django Admin → Site settings to tell "
@@ -198,23 +217,38 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
         ),
         help_text="Full biography shown on the About page.",
     )
-    biography_fa = models.TextField(blank=True)
+    biography_fa = models.TextField(
+        blank=True,
+        default=(
+            "زندگی‌نامه شما اینجا قرار می‌گیرد. با استفاده از پنل مدیریت → "
+            "تنظیمات سایت داستان خود را بگویید: از کجا شروع کردید، امروز روی "
+            "چه چیزی تمرکز دارید و می‌خواهید به چه کاری شناخته شوید. این "
+            "پاراگراف یک جایگزین مشخص است تا پیش از نوشتن آن، چیدمان کامل "
+            "بماند."
+        ),
+    )
     philosophy_quote = models.TextField(
         default="Stay curious.\nMake things that matter.",
         help_text="Short personal motto. Line breaks are preserved.",
     )
-    philosophy_quote_fa = models.TextField(blank=True)
+    philosophy_quote_fa = models.TextField(
+        blank=True, default="کنجکاو بمانید.\nچیزهایی بسازید که اهمیت دارند."
+    )
 
     availability_status = models.CharField(
         max_length=120,
         default="Open to new projects",
         help_text="E.g. “Available from March”, “Not taking new work”.",
     )
-    availability_status_fa = models.CharField(max_length=120, blank=True)
+    availability_status_fa = models.CharField(
+        max_length=120, blank=True, default="آماده همکاری در پروژه‌های جدید"
+    )
     location = models.CharField(
         max_length=120, default="Remote · worldwide", blank=True
     )
-    location_fa = models.CharField(max_length=120, blank=True)
+    location_fa = models.CharField(
+        max_length=120, blank=True, default="دورکاری · سراسر جهان"
+    )
 
     email = models.EmailField(
         blank=True, help_text="Public contact address. Leave empty to hide it."
@@ -228,7 +262,9 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
         max_length=160,
         default="Designed with intention. Built for what’s next.",
     )
-    footer_note_fa = models.CharField(max_length=160, blank=True)
+    footer_note_fa = models.CharField(
+        max_length=160, blank=True, default="با نیت طراحی شده. برای آنچه در پیش است."
+    )
 
     meta_description = models.CharField(
         max_length=200,
@@ -238,7 +274,11 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
         ),
         help_text="Default meta description / social preview text (max 200 chars).",
     )
-    meta_description_fa = models.CharField(max_length=200, blank=True)
+    meta_description_fa = models.CharField(
+        max_length=200,
+        blank=True,
+        default="وب‌سایت شخصی ارسلان — پروژه‌های منتخب، نوشته‌ها و راهی مستقیم برای تماس.",
+    )
     og_image = models.ImageField(
         "social preview image",
         upload_to="site/",

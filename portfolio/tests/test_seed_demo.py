@@ -41,6 +41,22 @@ class SeedDemoTests(SiteTestCase):
         self.assertTrue(Project.objects.exclude(title_fa="").exists())
         self.assertTrue(Article.objects.exclude(title_fa="").exists())
         self.assertTrue(Skill.objects.exclude(name_fa="").exists())
+        # Long-form copy and site-wide identity must be bilingual too, or the
+        # Persian pages would show English paragraphs.
+        self.assertFalse(Project.objects.filter(description_fa="").exists())
+        self.assertFalse(Article.objects.filter(body_fa="").exists())
+        site = SiteSettings.load()
+        for field in (
+            "full_name_fa",
+            "job_title_fa",
+            "hero_lead_fa",
+            "about_short_fa",
+            "biography_fa",
+            "footer_note_fa",
+            "meta_description_fa",
+        ):
+            with self.subTest(field=field):
+                self.assertTrue(getattr(site, field))
 
     def test_running_twice_does_not_duplicate_content(self):
         self._run()

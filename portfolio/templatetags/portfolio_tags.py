@@ -3,13 +3,45 @@
 from __future__ import annotations
 
 from django import template
+from django.contrib.staticfiles import finders
 from django.template.defaultfilters import date as django_date
+from django.templatetags.static import static
 
 from ..i18n import current_language, translate
 from ..langtools import localize_number as _localize_number
 from ..langtools import switch_language_path
 
 register = template.Library()
+
+# The owner's portrait is dropped into ``static/images/`` under any of these
+# names. Nothing is generated or substituted when it is absent.
+PORTRAIT_CANDIDATES = (
+    "images/profile.jpg",
+    "images/profile.jpeg",
+    "images/profile.png",
+    "images/profile.webp",
+    "images/profile.avif",
+    "images/portrait.jpg",
+    "images/portrait.jpeg",
+    "images/portrait.png",
+    "images/portrait.webp",
+    "img/profile.jpg",
+    "img/profile.png",
+    "img/profile.webp",
+)
+
+
+@register.simple_tag
+def hero_portrait() -> str:
+    """URL of the real portrait in static files, or ``""`` when it is missing.
+
+    Looking the file up through the static-file finders means the hero starts
+    showing the portrait the moment it is added — no template change needed.
+    """
+    for name in PORTRAIT_CANDIDATES:
+        if finders.find(name):
+            return static(name)
+    return ""
 
 
 @register.simple_tag(takes_context=True)
