@@ -237,11 +237,12 @@ class Command(BaseCommand):
 
         site = SiteSettings.load()
         site.full_name_fa = "ارسلان"
+        site.job_title = "Software Developer"
         site.job_title_fa = "توسعه‌دهنده نرم‌افزار"
         site.hero_eyebrow_fa = "وب‌سایت شخصی · نمونه‌کارها"
-        site.hero_title_fa = "ایده‌ها به"
-        site.hero_title_accent_fa = "تجربه تبدیل می‌شوند."
-        site.hero_lead_fa = "من ارسلان هستم. این گوشه‌ای از اینترنت است."
+        site.hero_title_fa = "ایده‌ها را به"
+        site.hero_title_accent_fa = "واقعیت تبدیل می‌کنم."
+        site.hero_lead_fa = "من ارسلان هستم. این گوشه‌ای از اینترنت است — جایی برای کار، اندیشه و آزمایش‌هایم."
         site.about_short_fa = "کمی درباره من."
         site.biography_fa = "زندگی‌نامه من."
         site.philosophy_quote_fa = "کنجکاو بمانید."

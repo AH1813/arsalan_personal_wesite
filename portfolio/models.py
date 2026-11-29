@@ -155,13 +155,13 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
     full_name_fa = models.CharField(max_length=120, blank=True, default="ارسلان")
     job_title = models.CharField(
         max_length=140,
-        default="Software developer — add your title in Site settings",
+        default="Software Developer",
         help_text="Short professional label, e.g. “Full-stack Django developer”.",
     )
     job_title_fa = models.CharField(
         max_length=140,
         blank=True,
-        default="توسعه‌دهنده نرم‌افزار — عنوان خود را در تنظیمات سایت اضافه کنید",
+        default="توسعه‌دهنده نرم‌افزار",
     )
 
     hero_eyebrow = models.CharField(
@@ -170,29 +170,27 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
     hero_eyebrow_fa = models.CharField(
         max_length=120, blank=True, default="وب‌سایت شخصی · نمونه‌کارها"
     )
-    hero_title = models.CharField(max_length=120, default="Ideas into")
-    hero_title_fa = models.CharField(max_length=120, blank=True, default="ایده‌ها به")
+    hero_title = models.CharField(max_length=120, default="Turning ideas into")
+    hero_title_fa = models.CharField(max_length=120, blank=True, default="ایده‌ها را به")
     hero_title_accent = models.CharField(
         max_length=120,
-        default="experiences.",
+        default="reality.",
         help_text="The highlighted (gold) part of the headline.",
     )
     hero_title_accent_fa = models.CharField(
-        max_length=120, blank=True, default="تجربه تبدیل می‌شوند."
+        max_length=120, blank=True, default="واقعیت تبدیل می‌کنم."
     )
     hero_lead = models.TextField(
         default=(
             "I’m Arsalan. This is my corner of the internet — a place for my work, "
-            "thoughts and experiments. Edit this introduction in Django Admin → "
-            "Site settings."
+            "thoughts and experiments."
         )
     )
     hero_lead_fa = models.TextField(
         blank=True,
         default=(
             "من ارسلان هستم. این گوشه‌ای از اینترنت است — جایی برای کار، "
-            "اندیشه و آزمایش‌هایم. این معرفی را در پنل مدیریت → تنظیمات سایت "
-            "ویرایش کنید."
+            "اندیشه و آزمایش‌هایم."
         ),
     )
 
