@@ -896,7 +896,7 @@ em {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 470px;
+  max-width: 505px;
   margin: 0 auto;
 }
 
@@ -939,7 +939,7 @@ em {
   aspect-ratio: 4 / 5;
   overflow: hidden;
   clip-path: polygon(0 6%, 6% 0, 94% 0, 100% 6%, 100% 94%, 94% 100%, 6% 100%, 0 94%);
-  border: clamp(8px, 1vw, 12px) solid var(--hero-frame);
+  border: clamp(5px, 0.6vw, 8px) solid var(--hero-frame);
   background: var(--hero-frame);
 }
 
@@ -955,9 +955,9 @@ em {
      crop near the top and adding a slight optical zoom frames the face,
      sunglasses and hair inside the cut-corner plate. Never mirrored: the
      zoom is uniform and no negative scale is applied in either direction. */
-  object-position: 50% 6%;
-  transform: scale(1.16);
-  transform-origin: 50% 4%;
+  object-position: 50% 8%;
+  transform: scale(1.12);
+  transform-origin: 50% 5%;
   background: #0d0d0f;
 }
 
@@ -2940,7 +2940,7 @@ textarea.field-input {
 
   .hero-portrait {
     order: 2;
-    max-width: 430px;
+    max-width: 460px;
   }
 
   .hero-bottom {
@@ -3041,7 +3041,7 @@ textarea.field-input {
   }
 
   .hero-portrait {
-    max-width: 320px;
+    max-width: 340px;
   }
 
   .hero-stats {
@@ -3118,4 +3118,523 @@ textarea.field-input {
     opacity: 1;
     transform: none;
   }
+}
+
+/* --------------------------------------------- reference hero pass ----- */
+/* The hero mirrors the supplied reference: a cut-out portrait bleeding off the
+   right edge over a black cinematic stage with gold geometry, and a tight copy
+   stack on the left. These rules sit last on purpose and supersede the earlier
+   framed-plate treatment. */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-strong);
+  transform: translateY(1px);
+}
+
+.brand-dot {
+  display: none;
+}
+
+.nav-link {
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.nav-link::after {
+  bottom: 2px;
+  height: 2px;
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--text-strong);
+}
+
+.primary-nav {
+  margin-inline: auto;
+}
+
+.header-actions .icon-button.theme-toggle {
+  border-color: transparent;
+}
+
+.header-actions .icon-button.theme-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* --- cinematic stage ------------------------------------------------- */
+
+.hero-shell {
+  --geo-gold: 210, 172, 100;
+  --geo-1: #f8e2ae;
+  --geo-2: #d2a24e;
+  --geo-3: #9c6f2a;
+  --geo-4: #65430f;
+  --geo-line: rgba(233, 210, 158, 0.5);
+  --geo-glow: rgba(206, 165, 88, 0.55);
+  --hero-fade: #08080a;
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  border-bottom: 1px solid var(--line-soft);
+  background:
+    radial-gradient(34% 44% at 82% 26%, rgba(var(--geo-gold), 0.11), transparent 72%),
+    radial-gradient(68% 70% at 6% 108%, rgba(var(--geo-gold), 0.06), transparent 64%),
+    radial-gradient(130% 100% at 50% -12%, #141417 0%, #0b0b0e 46%, #050506 100%);
+}
+
+[data-theme="light"] .hero-shell {
+  --geo-gold: 150, 108, 38;
+  --geo-1: #e8c07a;
+  --geo-2: #b8812f;
+  --geo-3: #865a1e;
+  --geo-4: #5e3f11;
+  --geo-line: rgba(126, 94, 30, 0.6);
+  --geo-glow: rgba(150, 108, 38, 0.3);
+  --hero-fade: #efe6d4;
+  background:
+    radial-gradient(46% 62% at 88% 56%, rgba(38, 27, 10, 0.74), rgba(86, 63, 28, 0.34) 60%, transparent 80%),
+    radial-gradient(42% 46% at 92% 16%, rgba(166, 127, 56, 0.24), transparent 74%),
+    linear-gradient(158deg, #fbf7ef 0%, #f4ecdd 58%, #ebe0cb 100%);
+}
+
+.hero {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  max-width: 1480px;
+  min-height: 0;
+  margin-inline: auto;
+  padding: 0 var(--pad-inline);
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
+  align-items: stretch;
+  min-height: min(calc(100svh - var(--header-h)), 880px);
+}
+
+/* --- gold geometry --------------------------------------------------- */
+
+.hero-stage {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 0;
+  width: min(64%, 940px);
+  overflow: clip;
+  pointer-events: none;
+}
+
+.hero-geometry {
+  position: absolute;
+  inset: -6% -3% -1% -7%;
+  color: var(--geo-line);
+  opacity: 1;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 26%);
+}
+
+[dir="rtl"] .hero-geometry {
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 26%);
+  mask-image: linear-gradient(to left, transparent 0%, #000 26%);
+}
+
+[data-theme="light"] .hero-geometry {
+  opacity: 1;
+}
+
+.hero-geometry svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[dir="rtl"] .hero-geometry svg {
+  transform: scaleX(-1);
+}
+
+/* The gold is built in layers: halo, plates, band, outlines, hairline
+   diagonals, nodes. Each layer keeps its own weight so the composition reads
+   as depth rather than a flat web of lines. */
+.hero-geometry .geo-halo {
+  opacity: 1;
+}
+
+.hero-geometry .geo-plates {
+  opacity: 0.9;
+}
+
+.hero-geometry .geo-band-glow {
+  opacity: 0.55;
+}
+
+/* No CSS filter on the band group: combined with the mask above it makes
+   Chromium drop the portrait's composited layer. The depth comes from the
+   SVG glow underneath instead. */
+.hero-geometry .geo-bands {
+  filter: none;
+}
+
+.hero-geometry .geo-diamond-outer {
+  opacity: 0.85;
+}
+
+.hero-geometry .geo-diamond-mid {
+  opacity: 0.75;
+}
+
+.hero-geometry .geo-diamond-inner {
+  opacity: 0.55;
+}
+
+.hero-geometry .geo-accent {
+  opacity: 0.75;
+}
+
+.hero-geometry .geo-lines {
+  opacity: 0.85;
+}
+
+.hero-geometry .geo-nodes {
+  opacity: 0.9;
+}
+
+[data-theme="light"] .hero-geometry .geo-band-glow {
+  opacity: 0.28;
+}
+
+[data-theme="light"] .hero-geometry .geo-bands {
+  filter: none;
+}
+
+/* --- copy ------------------------------------------------------------ */
+
+.hero-copy {
+  position: relative;
+  z-index: 3;
+  align-self: center;
+  max-width: 600px;
+  padding-block: clamp(46px, 5.4vw, 88px);
+}
+
+.hero-role {
+  display: block;
+  margin: 0 0 clamp(10px, 1vw, 16px);
+  font-size: clamp(1.08rem, 0.95rem + 0.65vw, 1.55rem);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gold-strong);
+}
+
+.hero-role::before {
+  display: none;
+}
+
+[dir="rtl"] .hero-role {
+  font-size: clamp(1rem, 0.9rem + 0.55vw, 1.4rem);
+}
+
+.hero-name {
+  margin: 0 0 clamp(10px, 1.2vw, 18px);
+  font-family: var(--font-sans);
+  font-size: clamp(3.5rem, 1.5rem + 7.2vw, 7.9rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: var(--text-strong);
+  text-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="light"] .hero-name {
+  text-shadow: 0 24px 60px rgba(84, 62, 26, 0.18);
+}
+
+[dir="rtl"] .hero-name {
+  font-family: "Vazirmatn", var(--font-sans);
+  letter-spacing: 0;
+  line-height: 1.12;
+  font-size: clamp(3rem, 1.5rem + 5vw, 5.8rem);
+}
+
+.hero-tagline {
+  margin: 0 0 clamp(16px, 1.8vw, 24px);
+  font-family: var(--font-sans);
+  font-size: clamp(1.28rem, 1.05rem + 0.95vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+
+.hero-tagline em {
+  font-style: normal;
+  font-weight: inherit;
+  color: var(--gold-strong);
+}
+
+[dir="rtl"] .hero-tagline {
+  font-family: "Vazirmatn", var(--font-sans);
+  font-size: clamp(1.1rem, 0.95rem + 0.7vw, 1.55rem);
+  line-height: 1.7;
+}
+
+.hero-lead {
+  max-width: 46ch;
+  margin-bottom: clamp(26px, 2.8vw, 36px);
+  font-size: clamp(1rem, 0.95rem + 0.28vw, 1.14rem);
+  line-height: 1.75;
+}
+
+[data-theme="light"] .hero-lead {
+  color: var(--text);
+}
+
+.hero-actions {
+  gap: 16px;
+}
+
+.hero-actions .button {
+  padding: 14px 25px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[dir="rtl"] .hero-actions .button {
+  font-size: 14.5px;
+}
+
+.hero-social {
+  gap: 12px;
+  margin: clamp(26px, 2.8vw, 36px) 0 0;
+}
+
+.hero-social a {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  background: transparent;
+}
+
+.hero-social svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hero-social a:hover {
+  color: var(--gold-strong);
+  border: 0;
+  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+}
+
+/* --- cut-out portrait ------------------------------------------------ */
+/* The PNG has a real transparent matte, so there is no rectangular boundary
+   to hide: no masks, no fades over the face, no colour filters. */
+
+.hero-portrait {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(-1 * var(--pad-inline));
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: min(58%, 780px);
+  max-width: none;
+  margin: 0;
+}
+
+[dir="rtl"] .hero-portrait {
+  justify-content: flex-start;
+}
+
+.hero-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 20% 0 0 0;
+  z-index: 0;
+  background: radial-gradient(52% 62% at 60% 82%, rgba(var(--geo-gold), 0.18), transparent 72%);
+  pointer-events: none;
+}
+
+.hero-portrait .portrait-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 98%;
+  width: auto;
+  max-width: 118%;
+  object-fit: contain;
+  object-position: bottom center;
+  margin-inline-end: -1.6%;
+  background: transparent;
+  filter:
+    drop-shadow(0 26px 46px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 9px rgba(var(--geo-gold), 0.16));
+  transform: none;
+}
+
+[data-theme="light"] .hero-portrait .portrait-img {
+  filter:
+    drop-shadow(0 1px 1px rgba(30, 21, 7, 0.4))
+    drop-shadow(0 18px 34px rgba(40, 28, 10, 0.38));
+}
+
+/* A warm studio scrim sits directly behind the cut-out so the white shirt keeps
+   an edge against the cream page without darkening the copy side. */
+[data-theme="light"] .hero-portrait::before {
+  inset: 4% -4% 0 -14%;
+  background: radial-gradient(56% 62% at 60% 74%, rgba(34, 24, 8, 0.6), rgba(60, 44, 18, 0.26) 60%, transparent 80%);
+}
+
+[data-theme="light"] .hero-portrait::after {
+  height: 5%;
+}
+
+.hero-portrait::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 13%;
+  background: linear-gradient(to top, var(--hero-fade) 0%, color-mix(in srgb, var(--hero-fade) 40%, transparent) 34%, transparent 100%);
+  pointer-events: none;
+}
+
+@media (max-width: 1120px) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  }
+
+  .hero-name {
+    font-size: clamp(3.2rem, 1.4rem + 6.6vw, 6.6rem);
+  }
+}
+
+@media (max-width: 960px) {
+  .nav-link {
+    padding-block: 14px;
+    font-size: 15px;
+  }
+
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .hero-copy {
+    max-width: 640px;
+    padding-block: clamp(38px, 7vw, 64px) 0;
+  }
+
+  .hero-stage {
+    inset-block: 30% 0;
+    width: min(104%, 720px);
+  }
+
+  .hero-portrait {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: clamp(6px, 2vw, 18px) auto 0;
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  [dir="rtl"] .hero-portrait {
+    margin: clamp(6px, 2vw, 18px) auto 0;
+  }
+
+  .hero-portrait::before {
+    inset: 34% 0 0 0;
+  }
+
+  .hero-portrait .portrait-img {
+    height: auto;
+    width: min(100%, 430px);
+    max-width: 100%;
+  }
+  .hero-portrait::after {
+    height: 9%;
+  }
+
+  /* Stacked layout: the portrait sits against the inline edge so the photo's
+     cropped side leaves the frame with the section instead of cutting a
+     straight line through the arm. */
+  [dir="ltr"] .hero-portrait {
+    justify-content: flex-end;
+    margin-inline-end: calc(-1 * var(--pad-inline));
+  }
+
+  [dir="rtl"] .hero-portrait {
+    justify-content: flex-start;
+    margin-inline-end: calc(-1 * var(--pad-inline));
+  }
+
+  .hero-name {
+    font-size: clamp(3rem, 2rem + 7vw, 5.4rem);
+  }
+
+  /* Stacked layout: the backdrop follows the centred portrait instead of
+     pooling at the top-right corner of the desktop stage. */
+  [data-theme="light"] .hero-shell {
+    background:
+      radial-gradient(60% 46% at 62% 70%, rgba(54, 38, 13, 0.46), rgba(96, 70, 30, 0.2) 62%, transparent 82%),
+      radial-gradient(64% 34% at 60% 10%, rgba(166, 127, 56, 0.2), transparent 76%),
+      linear-gradient(180deg, #fbf7ef 0%, #f4ecdd 52%, #e9dcc6 100%);
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-copy {
+    padding-block: 28px 0;
+  }
+
+  .hero-portrait .portrait-img {
+    width: min(100%, 340px);
+  }
+
+  /* Mobile keeps the band and the diamonds, drops the finest lines so the
+     small stage stays calm rather than busy. */
+  .hero-geometry .geo-lines,
+  .hero-geometry .geo-diamond-inner,
+  .hero-geometry .geo-accent {
+    display: none;
+  }
+}
+
+/* The <picture> wrapper must not become the flex item, or the percentage
+   height on the portrait image would resolve against the wrong box. */
+.hero-portrait picture {
+  display: contents;
 }

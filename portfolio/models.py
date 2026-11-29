@@ -170,27 +170,28 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
     hero_eyebrow_fa = models.CharField(
         max_length=120, blank=True, default="وب‌سایت شخصی · نمونه‌کارها"
     )
-    hero_title = models.CharField(max_length=120, default="Turning ideas into")
-    hero_title_fa = models.CharField(max_length=120, blank=True, default="ایده‌ها را به")
+    hero_title = models.CharField(max_length=120, default="Turning Ideas Into Reality")
+    hero_title_fa = models.CharField(
+        max_length=120, blank=True, default="ایده‌ها را به واقعیت تبدیل می‌کنم"
+    )
     hero_title_accent = models.CharField(
         max_length=120,
-        default="reality.",
-        help_text="The highlighted (gold) part of the headline.",
+        blank=True,
+        default="",
+        help_text="Optional highlighted (gold) part of the headline.",
     )
-    hero_title_accent_fa = models.CharField(
-        max_length=120, blank=True, default="واقعیت تبدیل می‌کنم."
-    )
+    hero_title_accent_fa = models.CharField(max_length=120, blank=True, default="")
     hero_lead = models.TextField(
         default=(
-            "I’m Arsalan. This is my corner of the internet — a place for my work, "
-            "thoughts and experiments."
+            "With modern technologies and creative mind, I build digital "
+            "experiences that make a difference."
         )
     )
     hero_lead_fa = models.TextField(
         blank=True,
         default=(
-            "من ارسلان هستم. این گوشه‌ای از اینترنت است — جایی برای کار، "
-            "اندیشه و آزمایش‌هایم."
+            "با فناوری‌های مدرن و ذهنی خلاق، تجربه‌های دیجیتالی می‌سازم که "
+            "تفاوت ایجاد می‌کنند."
         ),
     )
 

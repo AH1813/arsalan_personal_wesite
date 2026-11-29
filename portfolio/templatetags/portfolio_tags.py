@@ -31,6 +31,26 @@ PORTRAIT_CANDIDATES = (
 )
 
 
+# A transparent cut-out of the same portrait, produced from ``profile.jpg``
+# without ever touching the original. When it is absent the hero falls back to
+# the original photograph.
+CUTOUT_CANDIDATES = (
+    "img/profile-cutout.webp",
+    "img/profile-cutout.png",
+)
+
+
+@register.simple_tag
+def hero_cutout() -> dict[str, str]:
+    """``{"webp": url, "png": url}`` for the transparent portrait, or empty URLs."""
+    found: dict[str, str] = {}
+    for name in CUTOUT_CANDIDATES:
+        if finders.find(name):
+            found[name.rsplit(".", 1)[1]] = static(name)
+    fallback = found.get("png") or found.get("webp", "")
+    return {"webp": found.get("webp", fallback), "png": fallback}
+
+
 @register.simple_tag
 def hero_portrait() -> str:
     """URL of the real portrait in static files, or ``""`` when it is missing.
