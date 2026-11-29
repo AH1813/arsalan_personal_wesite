@@ -38,6 +38,13 @@ PROJECTS = [
             "publication and per-language fields share a single content model, so "
             "editors never fight the interface."
         ),
+        "description_fa": (
+            "یک بستر نمونه‌کار برای کسانی که زیاد منتشر می‌کنند: پروژه‌ها، "
+            "نوشته‌های بلند و مسیر ارتباطی در یک جا.\n\n"
+            "بخش جالب ماجرا لایه انتشار است — پیش‌نویس‌ها، انتشار زمان‌بندی‌شده "
+            "و فیلدهای هر زبان همگی در یک مدل محتوا شریک‌اند، بنابراین "
+            "ویرایشگران هرگز با رابط کاربری درگیر نمی‌شوند."
+        ),
         "technologies": ["Django", "Python", "PostgreSQL", "HTMX"],
         "featured": True,
     },
@@ -51,6 +58,11 @@ PROJECTS = [
             "Freelancers spend too long on paperwork, so this tool keeps the flow "
             "to three screens: client, line items, send.\n\n"
             "Invoices are immutable once issued, with revisions tracked separately."
+        ),
+        "description_fa": (
+            "فریلنسرها وقت زیادی را صرف کارهای اداری می‌کنند؛ این ابزار جریان "
+            "کار را به سه صفحه محدود می‌کند: مشتری، ردیف‌های فاکتور، ارسال.\n\n"
+            "صورت‌حساب‌ها پس از صدور تغییرناپذیرند و بازبینی‌ها جداگانه ثبت می‌شوند."
         ),
         "technologies": ["Django", "SQLite", "JavaScript"],
         "featured": True,
@@ -68,6 +80,13 @@ PROJECTS = [
             "The goal was a codebase a single developer can read end to end in an "
             "afternoon."
         ),
+        "description_fa": (
+            "یک فروشگاه آغازین با تفکیک روشن میان کاتالوگ، سبد خرید و "
+            "تسویه‌حساب. همراه با پیش‌فرض‌های منطقی برای تصاویر، سئو و "
+            "دسترس‌پذیری.\n\n"
+            "هدف، پایگاه کدی بود که یک توسعه‌دهنده بتواند در یک بعدازظهر آن را "
+            "از ابتدا تا انتها بخواند."
+        ),
         "technologies": ["Django", "Python", "PostgreSQL"],
     },
     {
@@ -81,6 +100,13 @@ PROJECTS = [
             "colour ramps, type scales and spacing that hold up in both themes.\n\n"
             "It doubles as a reference for building interfaces that stay readable "
             "on small screens."
+        ),
+        "description_fa": (
+            "یک سیستم طراحی که ابتدا در قالب توکن‌ها و سپس کامپوننت‌ها بیان "
+            "می‌شود: طیف‌های رنگ، مقیاس‌های تایپوگرافی و فاصله‌گذاری‌هایی که در "
+            "هر دو پوسته دوام می‌آورند.\n\n"
+            "همچنین مرجعی است برای ساختن رابط‌هایی که روی نمایشگرهای کوچک "
+            "خوانا می‌مانند."
         ),
         "technologies": ["JavaScript"],
     },
@@ -110,6 +136,22 @@ ARTICLES = [
             "Persian version should be able to navigate, share and bookmark it "
             "without the choice resetting on every page."
         ),
+        "body_fa": (
+            "سایت دوزبانه یک مسئله ترجمه نیست، یک مسئله چیدمان است. همان لحظه "
+            "که زبان راست‌به‌چپ وارد طراحی می‌شود، هر حاشیه، آیکون و انیمیشن "
+            "به پرسشی درباره جهت تبدیل می‌شود.\n\n"
+            "روشی که برای من بهترین نتیجه را داشته این است که CSS را از همان "
+            "خط اول با ویژگی‌های منطقی بنویسم: margin-inline-start به جای "
+            "margin-left و inset-inline-end به جای right. وقتی جهت سند عوض "
+            "می‌شود، چیدمان بدون استایل‌شیت دوم همراهی می‌کند.\n\n"
+            "محتوا هم به همین دقت نیاز دارد. هر رکورد یک فیلد پایه و یک همتای "
+            "ترجمه‌شده نگه می‌دارد و قالب از مدل نسخه‌ای را می‌خواهد که با زبان "
+            "فعال هم‌خوان باشد. ترجمه‌های غایب به جای ناپدید شدن، به نسخه پایه "
+            "برمی‌گردند.\n\n"
+            "در پایان، زبان باید در نشانی باشد. بازدیدکننده‌ای که به نسخه فارسی "
+            "می‌رسد باید بتواند بدون از دست رفتن انتخابش در هر صفحه، حرکت کند، "
+            "آن را به اشتراک بگذارد و نشانک کند."
+        ),
     },
     {
         "title": "Why I keep a personal website",
@@ -127,6 +169,16 @@ ARTICLES = [
             "The bar is low: one page, clear navigation, work that loads quickly. "
             "Everything else is optional."
         ),
+        "body_fa": (
+            "شبکه‌های اجتماعی فضایی اجاره‌ای‌اند. چیدمان عوض می‌شود، دسترسی "
+            "عوض می‌شود و آرشیو هرگز کاملاً مال شما نیست.\n\n"
+            "یک سایت شخصی کندتر و کوچک‌تر است، اما انباشته می‌شود. یک نوشته "
+            "درباره پروژه سه سال بعد هم به همان پرسش پاسخ می‌دهد. یک یادداشت "
+            "کوتاه درباره یک باگ به مرجعی تبدیل می‌شود که برای همکارتان "
+            "می‌فرستید.\n\n"
+            "آستانه پایین است: یک صفحه، ناوبری روشن و کاری که سریع بارگذاری "
+            "شود. باقی چیزها اختیاری‌اند."
+        ),
     },
     {
         "title": "Notes on building a design system",
@@ -143,6 +195,16 @@ ARTICLES = [
             "spacing are agreed once, and every component composes them.\n\n"
             "The documentation matters as much as the code. If the reasoning lives "
             "only in a commit message, the next person will re-litigate it."
+        ),
+        "body_fa": (
+            "بیشتر سیستم‌های طراحی شکست می‌خورند چون با کامپوننت‌ها شروع "
+            "می‌کنند. یک دکمه ساده به نظر می‌رسد تا وقتی می‌فهمید به هشت گونه، "
+            "دو اندازه و حالت فوکوسی نیاز دارد که در هر دو پوسته کار کند.\n\n"
+            "شروع با توکن‌ها ترتیب تصمیم‌ها را اصلاح می‌کند. رنگ، تایپوگرافی و "
+            "فاصله‌گذاری یک بار توافق می‌شوند و هر کامپوننت آن‌ها را ترکیب "
+            "می‌کند.\n\n"
+            "مستندسازی به اندازه کد اهمیت دارد. اگر استدلال فقط در پیام یک "
+            "کامیت زندگی کند، نفر بعدی دوباره آن را به بحث می‌گذارد."
         ),
     },
 ]
@@ -173,7 +235,21 @@ class Command(BaseCommand):
             )
             return
 
-        SiteSettings.load().save()
+        site = SiteSettings.load()
+        site.full_name_fa = "ارسلان"
+        site.job_title_fa = "توسعه‌دهنده نرم‌افزار"
+        site.hero_eyebrow_fa = "وب‌سایت شخصی · نمونه‌کارها"
+        site.hero_title_fa = "ایده‌ها به"
+        site.hero_title_accent_fa = "تجربه تبدیل می‌شوند."
+        site.hero_lead_fa = "من ارسلان هستم. این گوشه‌ای از اینترنت است."
+        site.about_short_fa = "کمی درباره من."
+        site.biography_fa = "زندگی‌نامه من."
+        site.philosophy_quote_fa = "کنجکاو بمانید."
+        site.availability_status_fa = "آماده همکاری"
+        site.location_fa = "دورکاری"
+        site.footer_note_fa = "با نیت طراحی شده. برای آینده ساخته شده."
+        site.meta_description_fa = "وب‌سایت شخصی ارسلان."
+        site.save()
 
         project_categories = {}
         for slug, name, name_fa in [
@@ -208,6 +284,7 @@ class Command(BaseCommand):
                 summary=data["summary"],
                 summary_fa=data.get("summary_fa", ""),
                 description=data.get("description", ""),
+                description_fa=data.get("description_fa", ""),
                 category=project_categories[data["category"]],
                 featured=data.get("featured", False),
                 is_published=True,
@@ -225,6 +302,7 @@ class Command(BaseCommand):
                 excerpt=data["excerpt"],
                 excerpt_fa=data.get("excerpt_fa", ""),
                 body=data["body"],
+                body_fa=data.get("body_fa", ""),
                 category=article_categories[data["category"]],
                 is_published=True,
                 featured=index == 0,
