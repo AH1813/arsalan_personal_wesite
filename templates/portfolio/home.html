@@ -180,7 +180,7 @@
         {% if cutout.png %}
         <picture>
           <source srcset="{{ cutout.webp }}" type="image/webp">
-          <img class="portrait-img" src="{{ cutout.png }}" alt="{% t 'home.portrait_alt' name=site.display_full_name %}" width="677" height="1138" fetchpriority="high" decoding="async">
+          <img class="portrait-img" src="{{ cutout.png }}" alt="{% t 'home.portrait_alt' name=site.display_full_name %}" width="760" height="1148" fetchpriority="high" decoding="async">
         </picture>
         {% else %}
         <img class="portrait-img" src="{{ portrait_url }}" alt="{% t 'home.portrait_alt' name=site.display_full_name %}" width="795" height="1280" fetchpriority="high" decoding="async">
