@@ -374,6 +374,14 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
         return self.localized("meta_description")
 
     @property
+    def biography_is_placeholder(self) -> bool:
+        """True while the biography still carries the clearly marked placeholder
+        copy, so the About page can keep the layout honest instead of presenting
+        placeholder text as the owner's real story."""
+        text = self.display_biography
+        return text.startswith("Your biography goes here") or text.startswith("زندگی\u200cنامه شما اینجا قرار می\u200cگیرد")
+
+    @property
     def biography_paragraphs(self) -> list[str]:
         return [chunk.strip() for chunk in re.split(r"\n\s*\n", self.display_biography) if chunk.strip()]
 

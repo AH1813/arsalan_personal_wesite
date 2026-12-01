@@ -2111,6 +2111,223 @@ em {
   font-variant-numeric: tabular-nums;
 }
 
+/* --- about (redesign) ------------------------------------------------- */
+
+.about-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+
+[dir="rtl"] .about-intro {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+}
+
+.about-name {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 1.6rem + 4.2vw, 5.2rem);
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: 0.01em;
+  color: var(--text-strong);
+  margin: 0 0 clamp(8px, 1vw, 14px);
+}
+
+[dir="rtl"] .about-name {
+  font-family: "Vazirmatn", var(--font-display);
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+.about-role {
+  display: block;
+  font-size: clamp(1.05rem, 0.9rem + 0.55vw, 1.4rem);
+  color: var(--gold-strong);
+  font-weight: 500;
+  margin: 0 0 clamp(18px, 2vw, 26px);
+}
+
+.about-summary {
+  max-width: 56ch;
+  color: var(--muted);
+  font-size: clamp(1.05rem, 0.98rem + 0.18vw, 1.18rem);
+  line-height: 1.85;
+  margin: 0;
+}
+
+[dir="rtl"] .about-summary {
+  font-family: "Vazirmatn", var(--font-sans);
+  line-height: 2.0;
+  max-width: 52ch;
+}
+
+.about-portrait {
+  position: relative;
+  border-inline-end: 1px solid var(--line);
+  min-height: clamp(280px, 38vw, 460px);
+}
+
+[dir="rtl"] .about-portrait {
+  border-inline-end: none;
+  border-inline-start: 1px solid var(--line);
+}
+
+.about-portrait img {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(86%, 420px);
+  height: auto;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: brightness(0.92) contrast(1.02) saturate(0.96);
+}
+
+[data-theme="light"] .about-portrait img {
+  filter: brightness(1.01) saturate(0.98);
+}
+
+[dir="rtl"] .about-portrait img {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+}
+
+.about-portrait::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(226, 200, 145, 0) 0%,
+    rgba(226, 200, 145, 0.45) 38%,
+    rgba(226, 200, 145, 0.9) 50%,
+    rgba(226, 200, 145, 0.45) 62%,
+    rgba(226, 200, 145, 0) 100%
+  );
+  filter: blur(0.4px);
+}
+
+[dir="rtl"] .about-portrait::after {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+.about-story {
+  max-width: 70ch;
+}
+
+.about-story .lead + .lead {
+  margin-top: 1.15em;
+}
+
+.about-story-placeholder {
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.75;
+  padding-block: 14px;
+  border-inline-start: 2px solid var(--gold);
+}
+
+[dir="rtl"] .about-story-placeholder {
+  border-inline-start: none;
+  border-inline-end: 2px solid var(--gold);
+}
+
+.about-drives {
+  border-top: 1px solid var(--line-soft);
+}
+
+.about-drives-quote {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1.2rem + 2.6vw, 3.4rem);
+  line-height: 1.2;
+  color: var(--text-strong);
+  margin: 0 0 clamp(18px, 2.4vw, 30px);
+}
+
+[dir="rtl"] .about-drives-quote {
+  font-family: "Vazirmatn", var(--font-display);
+  line-height: 1.5;
+}
+
+.about-drives-quote em {
+  font-style: normal;
+  color: var(--gold-strong);
+}
+
+[dir="rtl"] .about-drives-quote em {
+  font-style: normal;
+}
+
+.about-empty-experience {
+  display: grid;
+  grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: center;
+  padding: clamp(30px, 4vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 82% 0%, rgba(201, 169, 106, 0.12), transparent 60%),
+    var(--bg-elev);
+}
+
+[dir="rtl"] .about-empty-experience {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
+}
+
+.about-empty-experience-mark {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  line-height: 1;
+  color: var(--gold);
+  opacity: 0.85;
+}
+
+.about-empty-experience h3 {
+  font-size: clamp(1.2rem, 1rem + 0.5vw, 1.55rem);
+  margin: 0 0 8px;
+}
+
+.about-empty-experience p {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.about-portrait-mark {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: min(86%, 420px);
+  height: auto;
+  background: radial-gradient(circle at 55% 45%, #6b5228, #17130c 72%);
+}
+
+[dir="rtl"] .about-portrait-mark {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+}
+
+.about-portrait-mark span {
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 9vw, 7rem);
+  line-height: 1;
+  color: rgba(255, 250, 240, 0.82);
+}
+
+[data-theme="light"] .about-portrait-mark span {
+  color: rgba(30, 24, 12, 0.55);
+}
+
 /* ------------------------------------------------------------- contact -- */
 .contact-layout {
   display: grid;
