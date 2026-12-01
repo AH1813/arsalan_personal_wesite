@@ -29,6 +29,12 @@
     </form>
   </div>
 
+  {% if featured_project %}
+  <div class="featured-lead">
+    {% include "partials/project_card.html" with project=featured_project index=1 %}
+  </div>
+  {% endif %}
+
   {% if page_obj.object_list %}
   <p class="result-count">{% if total == 1 %}{% t "common.results" count=total|localize_number %}{% else %}{% t "common.results_plural" count=total|localize_number %}{% endif %}</p>
   <div class="project-grid">
@@ -39,8 +45,8 @@
   {% include "partials/pagination.html" %}
   {% else %}
   <div class="empty-state reveal">
-    <h3>{% t "projects.empty_title" %}</h3>
-    <p>{% t "projects.empty_body" %}</p>
+    <h3>{% if active_category or search_query %}{% t "projects.no_projects" %}{% else %}{% t "projects.empty_title" %}{% endif %}</h3>
+    <p>{% if active_category or search_query %}{% t "projects.no_projects_body" %}{% else %}{% t "projects.empty_body" %}{% endif %}</p>
     {% if active_category or search_query %}
     <a class="button button-outline" href="{% url 'project_list' %}">{% t "common.clear_filters" %}</a>
     {% endif %}

@@ -130,8 +130,30 @@ def project_list(request):
             | Q(technologies__name__icontains=query)
         ).distinct()
 
+    featured_project = None
+    if active_category:
+        featured_project = (
+            Project.objects.published()
+            .filter(featured=True, category=active_category)
+            .order_by("-published_at")
+            .first()
+        )
+    else:
+        featured_project = (
+            Project.objects.published().filter(featured=True).order_by("-published_at").first()
+        )
+
+    # Keep the featured lead visually distinct: when it is the first card
+    # of the page, drop it from the grid so the lead does not repeat.
+    grid_qs = queryset
+    if featured_project and queryset.filter(pk=featured_project.pk).exists():
+        first_on_page = queryset[0].pk if queryset.first() and queryset.first().pk == featured_project.pk else None
+        if first_on_page:
+            grid_qs = queryset.exclude(pk=featured_project.pk)
+
     context = {
-        "page_obj": _paginate(request, queryset),
+        "page_obj": _paginate(request, grid_qs),
+        "featured_project": featured_project,
         "categories": ProjectCategory.objects.annotate(
             total=Count("projects", filter=Q(projects__is_published=True))
         )
