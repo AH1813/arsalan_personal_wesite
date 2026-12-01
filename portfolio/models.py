@@ -389,6 +389,7 @@ class SocialLink(models.Model):
         ("linkedin", "LinkedIn"),
         ("x", "X / Twitter"),
         ("instagram", "Instagram"),
+        ("facebook", "Facebook"),
         ("telegram", "Telegram"),
         ("youtube", "YouTube"),
         ("dribbble", "Dribbble"),
