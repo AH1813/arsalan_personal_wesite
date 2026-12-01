@@ -495,10 +495,6 @@ class Experience(LocalizedContentMixin, models.Model):
         "achievement": "about.kind_achievement",
     }
 
-    def kind_label_key(self) -> str:
-        """Interface key used by the template to render a neutral category label."""
-        return self.KIND_LABEL.get(self.kind, "about.kind_work")
-
     kind = models.CharField(max_length=20, choices=KIND_CHOICES, default="work")
     role = models.CharField(max_length=140, help_text="Job title, degree or award.")
     role_fa = models.CharField(max_length=140, blank=True)
@@ -533,6 +529,11 @@ class Experience(LocalizedContentMixin, models.Model):
     @property
     def display_description(self) -> str:
         return self.localized("description")
+
+    @property
+    def display_kind(self) -> str:
+        """Localized category label ("Learning", "Personal project", …)."""
+        return translate(self.KIND_LABEL.get(self.kind, "about.kind_work"), current_language())
 
     @property
     def period(self) -> str:

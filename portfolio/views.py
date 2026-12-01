@@ -99,8 +99,6 @@ def about(request):
         "skills_by_category": skills_by_category,
         "experiences": Experience.objects.filter(is_visible=True),
         "project_count": Project.objects.published().count(),
-        "experience_label": t("about.experience_label"),
-        "journey_count": Experience.objects.filter(is_visible=True, kind__in=["education","learning","project"]).count(),
     }
     return render(request, "portfolio/about.html", context)
 

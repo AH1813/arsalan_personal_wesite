@@ -394,7 +394,7 @@ class SkillAdmin(StyledAdminMixin, admin.ModelAdmin):
 
 @admin.register(Experience)
 class ExperienceAdmin(StyledAdminMixin, admin.ModelAdmin):
-    list_display = ("kind_badge", "role", "organization", "period", "is_current", "is_visible", "order")
+    list_display = ("role", "organization", "kind", "period", "is_current", "is_visible", "order")
     list_editable = ("is_visible", "order")
     list_filter = ("kind", "is_visible", "is_current")
     search_fields = ("role", "role_fa", "organization", "description")
@@ -404,22 +404,6 @@ class ExperienceAdmin(StyledAdminMixin, admin.ModelAdmin):
         ("Details", {"fields": (("description", "description_fa"), ("order", "is_visible"))}),
     )
 
-    @admin.display(description="type")
-    def kind_badge(self, obj):
-        from .i18n import current_language, translate as _t
-        labels = {
-            "work": _t("about.kind_work", lang=current_language()),
-            "learning": _t("about.kind_learning", lang=current_language()),
-            "education": _t("about.kind_education", lang=current_language()),
-            "project": _t("about.kind_project", lang=current_language()),
-            "achievement": _t("about.kind_achievement", lang=current_language()),
-        }
-        label = labels.get(obj.kind, obj.get_kind_display())
-        return format_html(
-            '<span class="admin-bar" title="{}">{}</span>',
-            label,
-            label,
-        )
 
 
 # ---------------------------------------------------------------------------
