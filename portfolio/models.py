@@ -481,9 +481,23 @@ class Skill(LocalizedContentMixin, models.Model):
 class Experience(LocalizedContentMixin, models.Model):
     KIND_CHOICES = [
         ("work", "Work experience"),
+        ("learning", "Learning & development"),
         ("education", "Education"),
+        ("project", "Personal project"),
         ("achievement", "Achievement"),
     ]
+
+    KIND_LABEL = {
+        "work": "about.kind_work",
+        "learning": "about.kind_learning",
+        "education": "about.kind_education",
+        "project": "about.kind_project",
+        "achievement": "about.kind_achievement",
+    }
+
+    def kind_label_key(self) -> str:
+        """Interface key used by the template to render a neutral category label."""
+        return self.KIND_LABEL.get(self.kind, "about.kind_work")
 
     kind = models.CharField(max_length=20, choices=KIND_CHOICES, default="work")
     role = models.CharField(max_length=140, help_text="Job title, degree or award.")
