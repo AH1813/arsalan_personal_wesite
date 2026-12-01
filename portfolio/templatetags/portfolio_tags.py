@@ -41,6 +41,20 @@ CUTOUT_CANDIDATES = (
 
 
 @register.simple_tag
+def hero_artwork() -> dict[str, str]:
+    """``{"webp": url, "png": url}`` for the hero artwork plate.
+
+    The plate is the supplied reference banner with its baked-in words,
+    navigation, buttons and icons removed, so the hero's copy stays real HTML.
+    """
+    found: dict[str, str] = {}
+    for name in ("img/hero-artwork.webp", "img/hero-artwork.png"):
+        if finders.find(name):
+            found[name.rsplit(".", 1)[1]] = static(name)
+    return {"webp": found.get("webp", ""), "png": found.get("png", "")}
+
+
+@register.simple_tag
 def hero_cutout() -> dict[str, str]:
     """``{"webp": url, "png": url}`` for the transparent portrait, or empty URLs."""
     found: dict[str, str] = {}

@@ -1,4 +1,4 @@
-"""Reference hero: hierarchy, portrait slot and Persian RTL rendering."""
+"""Homepage hero: real HTML copy over the supplied reference artwork."""
 
 from __future__ import annotations
 
@@ -25,23 +25,28 @@ class HeroTests(TestCase):
             with self.subTest(text=text):
                 self.assertIn(text, html)
 
-    def test_hero_renders_geometric_stage(self):
+    def test_hero_renders_the_artwork_stage(self):
+        """The hero art is the supplied reference plate, served as an image."""
         html = self.client.get("/").content.decode()
-        for hook in ("hero-stage", "hero-geometry", "geo-shape", "hero-portrait"):
+        for hook in ("hero-stage", "hero-artwork", "hero-artwork.webp"):
             with self.subTest(hook=hook):
                 self.assertIn(hook, html)
 
-    def test_hero_uses_the_transparent_cut_out(self):
-        """The hero serves a cut-out with a real alpha matte, not a CSS filter."""
+    def test_artwork_is_decorative_and_the_copy_is_markup(self):
+        """No word of the hero lives in the image; the copy is real HTML."""
         html = self.client.get("/").content.decode()
-        self.assertIn("profile-cutout", html)
-        self.assertIn('type="image/webp"', html)
+        self.assertIn('<img class="hero-artwork"', html)
+        self.assertIn('alt=""', html)
+        self.assertIn("aria-hidden=\"true\">\n        <picture>", html)
+        self.assertIn('<h1 class="hero-name reveal" id="hero-name">ARSALAN</h1>', html)
+        self.assertIn('<p class="hero-role reveal">Software Developer</p>', html)
 
-    def test_hero_has_exactly_one_portrait_source(self):
-        """The real photo when it exists, otherwise the geometric emblem."""
+    def test_hero_artwork_is_preloaded_in_webp(self):
         html = self.client.get("/").content.decode()
-        sources = html.count('class="portrait-img"') + html.count('class="portrait-emblem"')
-        self.assertEqual(sources, 1)
+        self.assertIn(
+            '<link rel="preload" as="image" type="image/webp" href="/static/img/hero-artwork.webp" fetchpriority="high">',
+            html,
+        )
 
     def test_persian_hero_is_rtl_and_translated(self):
         response = self.client.get("/fa/")

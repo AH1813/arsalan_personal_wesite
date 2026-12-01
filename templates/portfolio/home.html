@@ -2,149 +2,13 @@
 {% load portfolio_tags %}
 
 {% block extra_head %}
-  {% hero_cutout as cutout_preload %}
-  {% if cutout_preload.webp %}<link rel="preload" as="image" type="image/webp" href="{{ cutout_preload.webp }}" fetchpriority="high">{% else %}{% hero_portrait as portrait_preload %}{% if portrait_preload %}<link rel="preload" as="image" href="{{ portrait_preload }}" fetchpriority="high">{% endif %}{% endif %}
+  {% hero_artwork as artwork %}{% if artwork.webp %}<link rel="preload" as="image" type="image/webp" href="{{ artwork.webp }}" fetchpriority="high">{% elif artwork.png %}<link rel="preload" as="image" href="{{ artwork.png }}" fetchpriority="high">{% endif %}
 {% endblock %}
 
 {% block content %}
-{% hero_cutout as cutout %}
-{% hero_portrait as portrait_url %}
+{% hero_artwork as artwork %}
 <div class="hero-shell">
   <section class="hero" aria-labelledby="hero-name">
-    <div class="hero-stage" aria-hidden="true">
-      <div class="hero-geometry">
-        <svg viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" focusable="false" role="presentation">
-          <defs>
-            {% comment %}Metallic gold ramps. The stops read as highlight, warm gold,
-            bronze and deep bronze, so the bands look beaten metal rather than
-            a flat swatch.{% endcomment %}
-            {% comment %}The band is lit across its width: champagne along the top
-            edge, warm gold through the body, bronze into the shadow side. That
-            cross-section is what reads as metal; a plain flat fill reads as
-            plastic.{% endcomment %}
-            <linearGradient id="hero-geo-band-across" gradientUnits="userSpaceOnUse" x1="956" y1="1013" x2="924" y2="1047">
-              <stop offset="0" stop-color="var(--geo-2)"/>
-              <stop offset="0.12" stop-color="var(--geo-1)"/>
-              <stop offset="0.4" stop-color="var(--geo-2)"/>
-              <stop offset="0.74" stop-color="var(--geo-3)"/>
-              <stop offset="1" stop-color="var(--geo-4)"/>
-            </linearGradient>
-            {% comment %}The glow fades through its own stroke gradient: combining an
-            SVG filter with a mask on one element makes Chromium drop the
-            neighbouring portrait layer, so the two are kept apart.{% endcomment %}
-            <linearGradient id="hero-geo-glow-fade" gradientUnits="userSpaceOnUse" x1="940" y1="1030" x2="320" y2="440">
-              <stop offset="0" stop-color="var(--geo-glow)" stop-opacity="0"/>
-              <stop offset="0.22" stop-color="var(--geo-glow)" stop-opacity="0.95"/>
-              <stop offset="0.62" stop-color="var(--geo-glow)" stop-opacity="0.55"/>
-              <stop offset="0.9" stop-color="var(--geo-glow)" stop-opacity="0.12"/>
-              <stop offset="1" stop-color="var(--geo-glow)" stop-opacity="0"/>
-            </linearGradient>
-            <linearGradient id="hero-geo-band-fade" gradientUnits="userSpaceOnUse" x1="940" y1="1030" x2="320" y2="440">
-              <stop offset="0" stop-color="#ffffff"/>
-              <stop offset="0.34" stop-color="#ffffff"/>
-              <stop offset="0.62" stop-color="#ffffff" stop-opacity="0.82"/>
-              <stop offset="0.82" stop-color="#ffffff" stop-opacity="0.45"/>
-              <stop offset="0.94" stop-color="#ffffff" stop-opacity="0.12"/>
-              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-            </linearGradient>
-            <mask id="hero-geo-band-mask" maskUnits="userSpaceOnUse" x="0" y="-220" width="960" height="1320">
-              <rect x="0" y="-220" width="960" height="1320" fill="url(#hero-geo-band-fade)"/>
-            </mask>
-            <linearGradient id="hero-geo-metal" gradientUnits="userSpaceOnUse" x1="940" y1="1030" x2="320" y2="440">
-              <stop offset="0" stop-color="var(--geo-4)"/>
-              <stop offset="0.14" stop-color="var(--geo-2)"/>
-              <stop offset="0.5" stop-color="var(--geo-1)"/>
-              <stop offset="0.78" stop-color="var(--geo-2)"/>
-              <stop offset="1" stop-color="var(--geo-3)" stop-opacity="0.35"/>
-            </linearGradient>
-            <linearGradient id="hero-geo-edge" gradientUnits="userSpaceOnUse" x1="940" y1="1030" x2="320" y2="440">
-              <stop offset="0" stop-color="var(--geo-1)" stop-opacity="0.25"/>
-              <stop offset="0.18" stop-color="var(--geo-1)" stop-opacity="0.95"/>
-              <stop offset="0.55" stop-color="var(--geo-1)" stop-opacity="0.8"/>
-              <stop offset="0.8" stop-color="var(--geo-1)" stop-opacity="0.32"/>
-              <stop offset="0.94" stop-color="var(--geo-1)" stop-opacity="0.08"/>
-              <stop offset="1" stop-color="var(--geo-1)" stop-opacity="0"/>
-            </linearGradient>
-            <linearGradient id="hero-geo-stroke" x1="1" y1="1" x2="0" y2="0">
-              <stop offset="0" stop-color="var(--geo-1)" stop-opacity="0.05"/>
-              <stop offset="0.32" stop-color="var(--geo-1)" stop-opacity="0.85"/>
-              <stop offset="0.7" stop-color="var(--geo-2)" stop-opacity="0.6"/>
-              <stop offset="1" stop-color="var(--geo-3)" stop-opacity="0.08"/>
-            </linearGradient>
-            <linearGradient id="hero-geo-plate" x1="0.72" y1="1" x2="0.18" y2="0">
-              <stop offset="0" stop-color="var(--geo-2)" stop-opacity="0.24"/>
-              <stop offset="0.5" stop-color="var(--geo-2)" stop-opacity="0.08"/>
-              <stop offset="1" stop-color="var(--geo-2)" stop-opacity="0"/>
-            </linearGradient>
-            <radialGradient id="hero-geo-halo" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="var(--geo-2)" stop-opacity="0.13"/>
-              <stop offset="0.55" stop-color="var(--geo-2)" stop-opacity="0.035"/>
-              <stop offset="1" stop-color="var(--geo-2)" stop-opacity="0"/>
-            </radialGradient>
-            <filter id="hero-geo-blur" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="16"/>
-            </filter>
-          </defs>
-
-          {% comment %}1. Warm halo behind the shoulders.{% endcomment %}
-          <circle class="geo-halo" cx="645" cy="405" r="380" fill="url(#hero-geo-halo)"/>
-
-          {% comment %}2. Angular gold-flecked plates in the bottom-right corner.{% endcomment %}
-          <g class="geo-plates">
-            <polygon points="900,900 900,392 392,900" fill="url(#hero-geo-plate)"/>
-            <polygon points="900,900 724,900 900,724" fill="var(--geo-2)" opacity="0.22"/>
-            <polygon points="900,600 900,560 468,900 508,900" fill="url(#hero-geo-edge)" opacity="0.3"/>
-          </g>
-
-          {% comment %}3. Soft reflected light under the main band.{% endcomment %}
-          <path class="geo-band-glow" d="M938 1032 L318 442" fill="none" stroke="url(#hero-geo-glow-fade)" stroke-width="58" filter="url(#hero-geo-blur)"/>
-
-          {% comment %}4. The hero band: a thick metallic diagonal sweeping from the
-             lower right toward the centre. Its gradient fades the far end so the
-             band emerges from the dark instead of stopping in a hard cut; a
-             champagne edge and an inner reflection give it a bevelled profile.{% endcomment %}
-          <g class="geo-bands">
-            <polygon points="956,1013 924,1047 304,457 336,423" fill="url(#hero-geo-band-across)" mask="url(#hero-geo-band-mask)"/>
-            <path d="M954 1015 L334 425" fill="none" stroke="url(#hero-geo-edge)" stroke-width="1.8" mask="url(#hero-geo-band-mask)"/>
-            <path d="M926 1045 L306 455" fill="none" stroke="#000000" stroke-width="1.6" opacity="0.22" mask="url(#hero-geo-band-mask)"/>
-            <path d="M912 1058 L292 468" fill="none" stroke="url(#hero-geo-metal)" stroke-width="14" opacity="0.5" mask="url(#hero-geo-band-mask)"/>
-            <path d="M962 1007 L342 417" fill="none" stroke="url(#hero-geo-metal)" stroke-width="9" opacity="0.42" mask="url(#hero-geo-band-mask)"/>
-            <path d="M960 986 L300 402" fill="none" stroke="url(#hero-geo-stroke)" stroke-width="2.4" opacity="0.55"/>
-            <path d="M932 720 L392 -52" fill="none" stroke="url(#hero-geo-stroke)" stroke-width="2.2" opacity="0.55"/>
-          </g>
-
-          {% comment %}5. Nested diamond outlines framed behind the portrait.{% endcomment %}
-          <g class="geo-diamonds">
-            <polygon class="geo-shape geo-diamond-outer" points="650,-70 1070,350 650,770 230,350" fill="none" stroke="url(#hero-geo-stroke)" stroke-width="2.4"/>
-            <polygon class="geo-shape geo-diamond-mid" points="650,100 900,350 650,600 400,350" fill="url(#hero-geo-plate)" fill-opacity="0.26" stroke="url(#hero-geo-stroke)" stroke-width="1.5"/>
-            <polygon class="geo-shape geo-diamond-inner" points="650,190 810,350 650,510 490,350" fill="none" stroke="var(--geo-2)" stroke-opacity="0.5" stroke-width="1.1"/>
-          </g>
-
-          {% comment %}6. Overlapping angular shape in the lower centre.{% endcomment %}
-          <g class="geo-accent">
-            <polygon class="geo-shape geo-accent-diamond" points="320,472 498,650 320,828 142,650" fill="none" stroke="url(#hero-geo-stroke)" stroke-width="1.3"/>
-            <polygon points="320,560 410,650 320,740 230,650" fill="none" stroke="url(#hero-geo-stroke)" stroke-width="1" opacity="0.65"/>
-            <path d="M790 96 L900 96 L900 206" fill="none" stroke="url(#hero-geo-stroke)" stroke-width="1.8" opacity="0.7"/>
-          </g>
-
-          {% comment %}7. Fine diagonals climbing to the upper-right corner.{% endcomment %}
-          <g class="geo-lines" fill="none" stroke="url(#hero-geo-stroke)">
-            <path d="M120 780 L900 26" stroke-width="2.4" opacity="0.55"/>
-            <path d="M120 866 L900 112" stroke-width="1.4" opacity="0.4"/>
-            <path d="M120 694 L900 -56" stroke-width="1.1" opacity="0.3"/>
-            <path d="M120 952 L900 198" stroke-width="1.2" opacity="0.28"/>
-          </g>
-
-          {% comment %}8. Gold nodes where the geometry meets.{% endcomment %}
-          <g class="geo-nodes" fill="var(--geo-1)">
-            <path d="M639 100 L650 89 L661 100 L650 111 Z" opacity="0.85"/>
-            <path d="M868 192 L879 203 L868 214 L857 203 Z" opacity="0.7"/>
-            <circle cx="320" cy="828" r="2.8" opacity="0.5"/>
-          </g>
-        </svg>
-      </div>
-    </div>
-
     <div class="hero-inner">
       <div class="hero-copy">
         <p class="hero-role reveal">{{ site.display_job_title }}</p>
@@ -174,18 +38,17 @@
         {% endif %}
       </div>
 
-      {% if cutout.png or portrait_url %}
-      {% comment %}The transparent cut-out lets the owner sit directly on the stage; the original profile.jpg is never modified and stays the fallback.{% endcomment %}
-      <figure class="hero-portrait reveal">
-        {% if cutout.png %}
+      {% if artwork.webp or artwork.png %}
+      {% comment %}The artwork is the supplied banner with its baked words, navigation,
+      buttons and icons removed: portrait, gold geometry, lighting and background
+      only. Every piece of copy above is real HTML, so it stays translatable,
+      selectable, responsive and theme-aware.{% endcomment %}
+      <div class="hero-stage" aria-hidden="true">
         <picture>
-          <source srcset="{{ cutout.webp }}" type="image/webp">
-          <img class="portrait-img" src="{{ cutout.png }}" alt="{% t 'home.portrait_alt' name=site.display_full_name %}" width="760" height="1148" fetchpriority="high" decoding="async">
+          {% if artwork.webp %}<source srcset="{{ artwork.webp }}" type="image/webp">{% endif %}
+          <img class="hero-artwork" src="{{ artwork.png|default:artwork.webp }}" alt="" width="746" height="1020" fetchpriority="high" decoding="async">
         </picture>
-        {% else %}
-        <img class="portrait-img" src="{{ portrait_url }}" alt="{% t 'home.portrait_alt' name=site.display_full_name %}" width="795" height="1280" fetchpriority="high" decoding="async">
-        {% endif %}
-      </figure>
+      </div>
       {% endif %}
     </div>
   </section>
