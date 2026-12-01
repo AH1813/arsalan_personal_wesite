@@ -46,7 +46,7 @@
       <div class="hero-stage" aria-hidden="true">
         <picture>
           {% if artwork.webp %}<source srcset="{{ artwork.webp }}" type="image/webp">{% endif %}
-          <img class="hero-artwork" src="{{ artwork.png|default:artwork.webp }}" alt="" width="746" height="1020" fetchpriority="high" decoding="async">
+          <img class="hero-artwork" src="{{ artwork.png|default:artwork.webp }}" alt="" width="730" height="1020" fetchpriority="high" decoding="async">
         </picture>
       </div>
       {% endif %}

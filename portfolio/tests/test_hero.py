@@ -1,57 +1,204 @@
-"""Homepage hero: real HTML copy over the supplied reference artwork."""
+"""Homepage hero behaviour.
+
+These tests describe what a visitor actually gets: the artwork as a decorative
+image, every hero word as editable markup, working navigation and language
+switching, and social links that come only from the configured data. They
+avoid pinning exact whitespace or class lists that change whenever the design
+is tuned.
+"""
 
 from __future__ import annotations
 
-from django.test import TestCase
+from html.parser import HTMLParser
 
-from ..models import SiteSettings
+from django.contrib.staticfiles import finders
+from django.test import SimpleTestCase, TestCase
+
+from ..models import SiteSettings, SocialLink
+from ..templatetags.portfolio_tags import hero_artwork
+
+VOID_TAGS = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
+}
+
+
+class PageParser(HTMLParser):
+    """Collect the rendered page into a small queryable tree."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.roots: list[dict] = []
+        self._stack: list[dict] = []
+
+    def handle_starttag(self, tag, attrs):
+        node = {"tag": tag, "attrs": dict(attrs), "text": "", "children": []}
+        (self._stack[-1]["children"] if self._stack else self.roots).append(node)
+        if tag not in VOID_TAGS:
+            self._stack.append(node)
+
+    def handle_endtag(self, tag):
+        for index in range(len(self._stack) - 1, -1, -1):
+            if self._stack[index]["tag"] == tag:
+                del self._stack[index:]
+                break
+
+    def handle_data(self, data):
+        if self._stack and data.strip():
+            self._stack[-1]["text"] += data
+
+    def find_all(self, tag=None, cls=None, **attrs) -> list[dict]:
+        wanted = [(key.replace("_", "-"), value) for key, value in attrs.items()]
+        found: list[dict] = []
+
+        def walk(node):
+            classes = (node["attrs"].get("class") or "").split()
+            if (
+                (tag is None or node["tag"] == tag)
+                and (cls is None or cls in classes)
+                and all(node["attrs"].get(key) == value for key, value in wanted)
+            ):
+                found.append(node)
+            for child in node["children"]:
+                walk(child)
+
+        for root in self.roots:
+            walk(root)
+        return found
+
+    def text_of(self, tag=None, cls=None, **attrs) -> str:
+        nodes = self.find_all(tag=tag, cls=cls, **attrs)
+        return " ".join(" ".join(node["text"].split()) for node in nodes).strip()
+
+
+def parse(html: str) -> PageParser:
+    parser = PageParser()
+    parser.feed(html)
+    parser.close()
+    return parser
+
+
+class HeroArtworkAssetTests(SimpleTestCase):
+    def test_both_artwork_formats_are_present_and_addressed(self):
+        """The tag only advertises files that really exist in static storage."""
+        artwork = hero_artwork()
+        self.assertTrue(finders.find("img/hero-artwork.webp"))
+        self.assertTrue(finders.find("img/hero-artwork.png"))
+        self.assertTrue(artwork["webp"].endswith("hero-artwork.webp"))
+        self.assertTrue(artwork["png"].endswith("hero-artwork.png"))
 
 
 class HeroTests(TestCase):
     def setUp(self):
-        site = SiteSettings.load()
-        site.brand_name = "ARSALAN"
-        site.job_title = "Software Developer"
-        site.job_title_fa = "توسعه‌دهنده نرم‌افزار"
-        site.hero_title = "Turning Ideas Into Reality"
-        site.hero_title_fa = "ایده‌ها را به واقعیت تبدیل می‌کنم"
-        site.hero_title_accent = ""
-        site.hero_title_accent_fa = ""
-        site.save()
+        self.site = SiteSettings.load()
+        self.site.brand_name = "ARSALAN"
+        self.site.job_title = "Software Developer"
+        self.site.job_title_fa = "توسعه‌دهنده نرم‌افزار"
+        self.site.hero_title = "Turning Ideas Into Reality"
+        self.site.hero_title_fa = "ایده‌ها را به واقعیت تبدیل می‌کنم"
+        self.site.hero_title_accent = ""
+        self.site.hero_title_accent_fa = ""
+        self.site.save()
 
-    def test_hero_shows_role_name_and_tagline(self):
-        html = self.client.get("/").content.decode()
-        for text in ("Software Developer", "ARSALAN", "Turning Ideas Into Reality"):
-            with self.subTest(text=text):
-                self.assertIn(text, html)
+    def home(self) -> PageParser:
+        return parse(self.client.get("/").content.decode())
 
-    def test_hero_renders_the_artwork_stage(self):
-        """The hero art is the supplied reference plate, served as an image."""
-        html = self.client.get("/").content.decode()
-        for hook in ("hero-stage", "hero-artwork", "hero-artwork.webp"):
-            with self.subTest(hook=hook):
-                self.assertIn(hook, html)
+    def test_every_hero_word_is_markup(self):
+        page = self.home()
+        self.assertEqual(page.text_of("h1", "hero-name"), "ARSALAN")
+        self.assertEqual(page.text_of("p", "hero-role"), "Software Developer")
+        self.assertIn("Turning Ideas Into Reality", page.text_of("p", "hero-tagline"))
+        self.assertIn("I build digital experiences", page.text_of("p", "hero-lead"))
 
-    def test_artwork_is_decorative_and_the_copy_is_markup(self):
-        """No word of the hero lives in the image; the copy is real HTML."""
-        html = self.client.get("/").content.decode()
-        self.assertIn('<img class="hero-artwork"', html)
-        self.assertIn('alt=""', html)
-        self.assertIn("aria-hidden=\"true\">\n        <picture>", html)
-        self.assertIn('<h1 class="hero-name reveal" id="hero-name">ARSALAN</h1>', html)
-        self.assertIn('<p class="hero-role reveal">Software Developer</p>', html)
+    def test_artwork_is_decorative_and_never_carries_copy(self):
+        page = self.home()
+        images = page.find_all("img", "hero-artwork")
+        self.assertEqual(len(images), 1)
+        self.assertEqual(images[0]["attrs"].get("alt"), "")
+        stages = page.find_all(cls="hero-stage")
+        self.assertEqual(len(stages), 1)
+        self.assertEqual(stages[0]["attrs"].get("aria-hidden"), "true")
+        self.assertEqual(stages[0]["text"].strip(), "")
+        self.assertEqual(len(page.find_all("h1")), 1)
 
-    def test_hero_artwork_is_preloaded_in_webp(self):
-        html = self.client.get("/").content.decode()
-        self.assertIn(
-            '<link rel="preload" as="image" type="image/webp" href="/static/img/hero-artwork.webp" fetchpriority="high">',
-            html,
+    def test_webp_is_preferred_and_preloaded(self):
+        page = self.home()
+        sources = page.find_all("source")
+        self.assertTrue(
+            any(s["attrs"].get("type") == "image/webp" for s in sources),
+            "the picture element should offer a WebP source",
         )
+        preloads = [
+            link
+            for link in page.find_all("link")
+            if link["attrs"].get("rel") == "preload"
+            and link["attrs"].get("as") == "image"
+        ]
+        self.assertEqual(len(preloads), 1)
+        self.assertEqual(preloads[0]["attrs"].get("type"), "image/webp")
+        self.assertTrue(preloads[0]["attrs"]["href"].endswith("hero-artwork.webp"))
+        self.assertEqual(preloads[0]["attrs"].get("fetchpriority"), "high")
+
+    def test_hero_actions_point_at_real_pages(self):
+        page = self.home()
+        actions = page.find_all(cls="hero-actions")
+        self.assertEqual(len(actions), 1)
+        hrefs = [a["attrs"].get("href") for a in actions[0]["children"]]
+        self.assertEqual(hrefs, ["/projects/", "/contact/"])
+
+    def test_social_row_is_absent_when_nothing_is_configured(self):
+        """No configured links means no icons at all, not four empty slots."""
+        page = self.home()
+        self.assertEqual(page.find_all(cls="hero-social"), [])
+
+    def test_social_row_renders_only_configured_links_safely(self):
+        SocialLink.objects.create(
+            site=self.site, platform="github", url="https://github.com/example", order=1
+        )
+        SocialLink.objects.create(
+            site=self.site, platform="email", url="mailto:hi@example.com", order=2
+        )
+        rows = self.home().find_all(cls="hero-social")
+        self.assertEqual(len(rows), 1)
+        links = rows[0]["children"][0]["children"] if rows[0]["children"] else []
+        anchors = [node for li in rows[0]["children"] for node in li["children"]]
+        hrefs = {a["attrs"].get("href") for a in anchors}
+        self.assertEqual(hrefs, {"https://github.com/example", "mailto:hi@example.com"})
+        external = next(a for a in anchors if a["attrs"]["href"].startswith("https://"))
+        self.assertEqual(external["attrs"].get("target"), "_blank")
+        rel = set((external["attrs"].get("rel") or "").split())
+        self.assertTrue({"noopener", "noreferrer"} <= rel)
+        self.assertTrue(external["attrs"].get("aria-label"))
+        mail = next(a for a in anchors if a["attrs"]["href"].startswith("mailto:"))
+        self.assertIsNone(mail["attrs"].get("target"))
+
+    def test_header_is_a_single_nav_landmark_with_live_routes(self):
+        page = self.home()
+        navs = page.find_all("nav", id="primary-nav")
+        self.assertEqual(len(navs), 1)
+        self.assertTrue(navs[0]["attrs"].get("aria-label"))
+        links = page.find_all("a", "nav-link")
+        self.assertEqual(
+            [link["attrs"]["href"] for link in links],
+            ["/", "/about/", "/projects/", "/journal/", "/contact/"],
+        )
+        active = [link for link in links if link["attrs"].get("aria-current") == "page"]
+        self.assertEqual([link["attrs"]["href"] for link in active], ["/"])
+        self.assertEqual(len(page.find_all("button", "theme-toggle")), 1)
+        self.assertEqual(len(page.find_all("button", "menu-toggle")), 1)
+
+    def test_language_switch_leads_to_the_persian_home(self):
+        switches = self.home().find_all("a", "lang-switch")
+        self.assertEqual(len(switches), 1)
+        self.assertEqual(switches[0]["attrs"]["href"], "/fa/")
+        self.assertEqual(switches[0]["attrs"]["hreflang"], "fa")
 
     def test_persian_hero_is_rtl_and_translated(self):
-        response = self.client.get("/fa/")
-        html = response.content.decode()
-        self.assertIn('dir="rtl"', html)
-        self.assertIn("توسعه‌دهنده نرم‌افزار", html)
-        self.assertIn("ایده‌ها را به واقعیت تبدیل می‌کنم", html)
+        html = self.client.get("/fa/").content.decode()
+        page = parse(html)
+        self.assertEqual(page.find_all("html")[0]["attrs"].get("dir"), "rtl")
+        self.assertEqual(page.text_of("p", "hero-role"), "توسعه‌دهنده نرم‌افزار")
+        self.assertIn("ایده‌ها را به واقعیت تبدیل می‌کنم", page.text_of("p", "hero-tagline"))
         self.assertNotIn("Turning Ideas Into Reality", html)
+        np = page.find_all("a", "nav-link")
+        self.assertEqual(np[0]["attrs"]["href"], "/fa/")

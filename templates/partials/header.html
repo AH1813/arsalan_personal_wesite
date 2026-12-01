@@ -13,14 +13,14 @@
     </nav>
 
     <div class="header-actions">
-      {% for alt in language_alternates %}{% if not alt.is_current %}
-      <a class="lang-switch" href="{{ alt.url }}" hreflang="{{ alt.code }}" lang="{{ alt.code }}" aria-label="{% t 'common.switch_to' language=alt.label %}">{{ alt.label }}</a>
-      {% endif %}{% endfor %}
-
       <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="{% t 'common.theme' %}" aria-pressed="false" title="{% t 'common.theme_light' %}" data-label-light="{% t 'common.theme_light' %}" data-label-dark="{% t 'common.theme_dark' %}">
         <svg class="icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
         <svg class="icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
       </button>
+
+      {% for alt in language_alternates %}{% if not alt.is_current %}
+      <a class="lang-switch" href="{{ alt.url }}" hreflang="{{ alt.code }}" lang="{{ alt.code }}" aria-label="{% t 'common.switch_to' language=alt.label %}">{{ alt.label }}</a>
+      {% endif %}{% endfor %}
 
       <button class="icon-button menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="{% t 'nav.menu' %}">
         <svg class="icon-menu" aria-hidden="true"><use href="#icon-menu"></use></svg>

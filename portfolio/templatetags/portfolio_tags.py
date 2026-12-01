@@ -13,32 +13,6 @@ from ..langtools import switch_language_path
 
 register = template.Library()
 
-# The owner's portrait is dropped into ``static/images/`` under any of these
-# names. Nothing is generated or substituted when it is absent.
-PORTRAIT_CANDIDATES = (
-    "images/profile.jpg",
-    "images/profile.jpeg",
-    "images/profile.png",
-    "images/profile.webp",
-    "images/profile.avif",
-    "images/portrait.jpg",
-    "images/portrait.jpeg",
-    "images/portrait.png",
-    "images/portrait.webp",
-    "img/profile.jpg",
-    "img/profile.png",
-    "img/profile.webp",
-)
-
-
-# A transparent cut-out of the same portrait, produced from ``profile.jpg``
-# without ever touching the original. When it is absent the hero falls back to
-# the original photograph.
-CUTOUT_CANDIDATES = (
-    "img/profile-cutout.webp",
-    "img/profile-cutout.png",
-)
-
 
 @register.simple_tag
 def hero_artwork() -> dict[str, str]:
@@ -52,30 +26,6 @@ def hero_artwork() -> dict[str, str]:
         if finders.find(name):
             found[name.rsplit(".", 1)[1]] = static(name)
     return {"webp": found.get("webp", ""), "png": found.get("png", "")}
-
-
-@register.simple_tag
-def hero_cutout() -> dict[str, str]:
-    """``{"webp": url, "png": url}`` for the transparent portrait, or empty URLs."""
-    found: dict[str, str] = {}
-    for name in CUTOUT_CANDIDATES:
-        if finders.find(name):
-            found[name.rsplit(".", 1)[1]] = static(name)
-    fallback = found.get("png") or found.get("webp", "")
-    return {"webp": found.get("webp", fallback), "png": fallback}
-
-
-@register.simple_tag
-def hero_portrait() -> str:
-    """URL of the real portrait in static files, or ``""`` when it is missing.
-
-    Looking the file up through the static-file finders means the hero starts
-    showing the portrait the moment it is added — no template change needed.
-    """
-    for name in PORTRAIT_CANDIDATES:
-        if finders.find(name):
-            return static(name)
-    return ""
 
 
 @register.simple_tag(takes_context=True)
