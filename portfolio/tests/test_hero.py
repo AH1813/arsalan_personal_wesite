@@ -13,6 +13,7 @@ from html.parser import HTMLParser
 
 from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase, TestCase
+from PIL import Image
 
 from ..models import SiteSettings, SocialLink
 from ..templatetags.portfolio_tags import hero_artwork
@@ -79,13 +80,23 @@ def parse(html: str) -> PageParser:
 
 
 class HeroArtworkAssetTests(SimpleTestCase):
-    def test_both_artwork_formats_are_present_and_addressed(self):
+    def test_both_portrait_formats_are_present_and_addressed(self):
         """The tag only advertises files that really exist in static storage."""
         artwork = hero_artwork()
-        self.assertTrue(finders.find("img/hero-artwork.webp"))
-        self.assertTrue(finders.find("img/hero-artwork.png"))
-        self.assertTrue(artwork["webp"].endswith("hero-artwork.webp"))
-        self.assertTrue(artwork["png"].endswith("hero-artwork.png"))
+        self.assertTrue(finders.find("img/hero-portrait.webp"))
+        self.assertTrue(finders.find("img/hero-portrait.png"))
+        self.assertTrue(artwork["webp"].endswith("hero-portrait.webp"))
+        self.assertTrue(artwork["png"].endswith("hero-portrait.png"))
+
+    def test_portrait_is_a_transparent_cut_out(self):
+        """A cut-out, not a rectangular plate: the portrait must sit on either
+        theme with no card edge, so its corners are fully transparent."""
+        path = finders.find("img/hero-portrait.png")
+        with Image.open(path) as image:
+            self.assertEqual(image.mode, "RGBA")
+            alpha = image.getchannel("A")
+            for corner in ((0, 0), (image.width - 1, 0), (0, image.height - 1)):
+                self.assertEqual(alpha.getpixel(corner), 0, f"opaque corner at {corner}")
 
 
 class HeroTests(TestCase):
@@ -112,13 +123,18 @@ class HeroTests(TestCase):
 
     def test_artwork_is_decorative_and_never_carries_copy(self):
         page = self.home()
-        images = page.find_all("img", "hero-artwork")
-        self.assertEqual(len(images), 1)
-        self.assertEqual(images[0]["attrs"].get("alt"), "")
+        portraits = page.find_all("img", "hero-portrait")
+        self.assertEqual(len(portraits), 1)
+        self.assertEqual(portraits[0]["attrs"].get("alt"), "")
+        self.assertEqual(portraits[0]["attrs"].get("width"), "1113")
+        self.assertEqual(portraits[0]["attrs"].get("height"), "1008")
         stages = page.find_all(cls="hero-stage")
         self.assertEqual(len(stages), 1)
         self.assertEqual(stages[0]["attrs"].get("aria-hidden"), "true")
         self.assertEqual(stages[0]["text"].strip(), "")
+        self.assertEqual(len(page.find_all(cls="hero-geometry")), 1)
+        self.assertEqual(len(page.find_all(cls="hero-band")), 1)
+        self.assertEqual(len(page.find_all(cls="hero-diamonds")), 1)
         self.assertEqual(len(page.find_all("h1")), 1)
 
     def test_webp_is_preferred_and_preloaded(self):
@@ -136,7 +152,7 @@ class HeroTests(TestCase):
         ]
         self.assertEqual(len(preloads), 1)
         self.assertEqual(preloads[0]["attrs"].get("type"), "image/webp")
-        self.assertTrue(preloads[0]["attrs"]["href"].endswith("hero-artwork.webp"))
+        self.assertTrue(preloads[0]["attrs"]["href"].endswith("hero-portrait.webp"))
         self.assertEqual(preloads[0]["attrs"].get("fetchpriority"), "high")
 
     def test_hero_actions_point_at_real_pages(self):

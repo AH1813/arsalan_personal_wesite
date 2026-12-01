@@ -39,14 +39,21 @@
       </div>
 
       {% if artwork.webp or artwork.png %}
-      {% comment %}The artwork is the supplied banner with its baked words, navigation,
-      buttons and icons removed: portrait, gold geometry, lighting and background
-      only. Every piece of copy above is real HTML, so it stays translatable,
-      selectable, responsive and theme-aware.{% endcomment %}
+      {% comment %}The composition of the reference: the owner's own portrait cut out
+      on a transparent plate, with the gold diagonal band, nested diamond outlines
+      and atmospheric lighting built as CSS layers behind it. Every piece of copy
+      above is real HTML, so it stays translatable, selectable and responsive.
+      Decorative only, never mirrored, never inside a framed card.{% endcomment %}
       <div class="hero-stage" aria-hidden="true">
+        <span class="hero-geometry">
+          <span class="hero-glow"></span>
+          <span class="hero-rule"></span>
+          <span class="hero-band"></span>
+          <span class="hero-diamonds"></span>
+        </span>
         <picture>
           {% if artwork.webp %}<source srcset="{{ artwork.webp }}" type="image/webp">{% endif %}
-          <img class="hero-artwork" src="{{ artwork.png|default:artwork.webp }}" alt="" width="730" height="1020" fetchpriority="high" decoding="async">
+          <img class="hero-portrait" src="{{ artwork.png|default:artwork.webp }}" alt="" width="1113" height="1008" fetchpriority="high" decoding="async">
         </picture>
       </div>
       {% endif %}

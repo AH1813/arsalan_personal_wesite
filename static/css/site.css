@@ -2571,11 +2571,12 @@ textarea.field-input {
   }
 }
 
-/* -------------------------------------------- reference artwork hero ----- */
-/* The artwork is the owner's supplied banner with its baked-in navigation,
-   headings, copy, buttons and icons removed: portrait, gold geometry,
-   lighting and background only. Every word on the hero below is real HTML, so
-   it stays translatable, selectable, responsive and theme-aware. */
+/* ----------------------------------------- cinematic reference hero ----- */
+/* The hero reproduces the supplied reference as a composition, not as a
+   picture: the portrait is a transparent cut-out of the owner's own
+   photograph, and the gold diagonal band, nested diamonds, rules and lighting
+   are CSS layers behind it. Every word on the hero is real HTML, so it stays
+   translatable, selectable, responsive and theme-aware. */
 
 .brand {
   display: inline-flex;
@@ -2620,6 +2621,7 @@ textarea.field-input {
 
 .primary-nav {
   margin-inline: auto;
+  gap: clamp(20px, 2.9vw, 42px);
 }
 
 .header-actions .icon-button.theme-toggle {
@@ -2631,27 +2633,27 @@ textarea.field-input {
   height: 19px;
 }
 
-/* --- cinematic stage ------------------------------------------------- */
+/* --- stage ------------------------------------------------------------ */
 
 .hero-shell {
-  --geo-gold: 210, 172, 100;
-  --hero-fade: #08080a;
+  --geo-gold: 214, 174, 104;
   position: relative;
   overflow: clip;
   isolation: isolate;
   border-bottom: 1px solid var(--line-soft);
   background:
-    radial-gradient(42% 46% at 8% 12%, rgba(var(--geo-gold), 0.05), transparent 70%),
-    radial-gradient(70% 78% at 96% 70%, rgba(var(--geo-gold), 0.12), transparent 74%),
-    radial-gradient(130% 100% at 50% -12%, #131315 0%, #0a0a0c 46%, #050506 100%);
+    radial-gradient(46% 54% at 84% 58%, rgba(214, 174, 104, 0.08), transparent 72%),
+    linear-gradient(98deg, rgba(5, 5, 6, 0.94) 0%, rgba(6, 6, 8, 0.74) 38%, rgba(7, 7, 9, 0.22) 68%, rgba(7, 7, 9, 0.04) 100%),
+    url("../img/hero-atmosphere.webp") 68% 52% / cover no-repeat,
+    #060608;
 }
 
 [data-theme="light"] .hero-shell {
   --geo-gold: 150, 108, 38;
-  --hero-fade: #efe6d4;
   background:
-    radial-gradient(46% 54% at 90% 40%, rgba(150, 108, 38, 0.14), transparent 74%),
-    linear-gradient(158deg, #fbf7ef 0%, #f4ecdd 58%, #ebe0cb 100%);
+    radial-gradient(38% 46% at 86% 46%, rgba(198, 158, 88, 0.24), transparent 74%),
+    radial-gradient(60% 80% at 4% 0%, rgba(255, 255, 255, 0.9), transparent 66%),
+    linear-gradient(160deg, #fdfaf3 0%, #f8f1e3 48%, #eee2cc 100%);
 }
 
 .hero {
@@ -2671,94 +2673,164 @@ textarea.field-input {
   min-height: min(calc(100svh - var(--header-h)), 830px);
 }
 
-/* --- artwork --------------------------------------------------------- */
-/* The plate carries a real alpha fade on its copy side, so it rises out of the
-   stage instead of sitting in a rectangle. Nothing filters the face. */
+/* --- portrait and geometry -------------------------------------------- */
+/* The person is never mirrored: the stage flips side with the writing
+   direction, the portrait itself only moves. Its top edge is the hero edge,
+   so there is no frame, card or rectangle anywhere. */
 
 .hero-stage {
   position: absolute;
   inset-block: 0;
   inset-inline-end: calc(-1 * var(--pad-inline));
   z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  opacity: 1;
+  width: min(66%, 1000px);
   pointer-events: none;
 }
 
-.hero-stage::before {
+.hero-geometry {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* Mirrors the angular decoration for RTL; the portrait is outside it. */
+[dir="rtl"] .hero-geometry {
+  transform: scaleX(-1);
+}
+
+.hero-glow {
+  position: absolute;
+  inset: -12% -18% -12% -6%;
+  background:
+    radial-gradient(40% 42% at 64% 54%, rgba(var(--geo-gold), 0.16), transparent 74%),
+    radial-gradient(26% 30% at 80% 32%, rgba(var(--geo-gold), 0.09), transparent 78%);
+}
+
+.hero-band {
+  position: absolute;
+  inset-inline-start: -14%;
+  bottom: -4%;
+  width: 172%;
+  height: 26%;
+  transform: rotate(-29deg);
+  transform-origin: 0 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(56, 39, 15, 0) 0%,
+    rgba(96, 68, 29, 0.42) 22%,
+    rgba(176, 134, 74, 0.78) 38%,
+    rgba(220, 180, 116, 0.9) 46%,
+    rgba(240, 206, 148, 0.98) 50%,
+    rgba(198, 152, 86, 0.86) 57%,
+    rgba(120, 86, 38, 0.5) 74%,
+    rgba(56, 39, 15, 0.12) 90%,
+    rgba(56, 39, 15, 0) 100%
+  );
+  filter: blur(0.6px);
+  box-shadow: 0 0 90px rgba(214, 174, 104, 0.12);
+}
+
+.hero-band::after {
   content: "";
   position: absolute;
-  inset: -4% -3% -1% -10%;
-  z-index: 0;
-  background: radial-gradient(56% 62% at 64% 56%, rgba(var(--geo-gold), 0.14), transparent 74%);
-  pointer-events: none;
+  inset-inline: 0;
+  top: 47%;
+  height: 1px;
+  opacity: 0.85;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 236, 190, 0) 0%,
+    rgba(255, 231, 178, 0.5) 26%,
+    rgba(255, 244, 214, 0.92) 58%,
+    rgba(255, 231, 178, 0.32) 84%,
+    rgba(255, 231, 178, 0) 100%
+  );
 }
 
-/* In light theme the plate dissolves straight into the cream stage: its baked
-   shadow edge does the blending, so no extra dark panel sits behind it. */
-[data-theme="light"] .hero-stage::before {
-  display: none;
+.hero-diamonds {
+  position: absolute;
+  inset-inline-start: -4%;
+  top: 52%;
+  width: 38%;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  border: 1px solid rgba(var(--geo-gold), 0.62);
 }
 
-.hero-stage picture {
-  display: contents;
+.hero-diamonds::before {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  border: 1px solid rgba(var(--geo-gold), 0.36);
 }
 
-/* The plate has an opaque rectangular edge; dark theme dissolves that edge
-   into the stage with a mask, light theme mounts it as a frame. */
-.hero-artwork {
-  display: block;
-  height: 100%;
+
+.hero-rule {
+  position: absolute;
+  inset-inline-start: -22%;
+  top: 17%;
+  width: 172%;
+  height: 1px;
+  transform: rotate(-31deg);
+  transform-origin: 0 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--geo-gold), 0) 0%,
+    rgba(var(--geo-gold), 0.5) 38%,
+    rgba(var(--geo-gold), 0.62) 62%,
+    rgba(var(--geo-gold), 0.14) 88%,
+    rgba(var(--geo-gold), 0) 100%
+  );
+}
+
+.hero-portrait {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  z-index: 2;
+  height: 122%;
+  inset-inline-end: -2%;
   width: auto;
   max-width: none;
   object-fit: contain;
-  object-position: bottom right;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0, #000 16%),
-    linear-gradient(to bottom, transparent 0, #000 26px);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0, #000 16%),
-    linear-gradient(to bottom, transparent 0, #000 26px);
-  mask-composite: intersect;
+  object-position: bottom;
+  filter: brightness(0.82) contrast(1.06) saturate(0.92) drop-shadow(0 34px 64px rgba(0, 0, 0, 0.55));
 }
 
-[dir="rtl"] .hero-artwork {
-  -webkit-mask-image:
-    linear-gradient(to left, transparent 0, #000 16%),
-    linear-gradient(to bottom, transparent 0, #000 26px);
-  mask-image:
-    linear-gradient(to left, transparent 0, #000 16%),
-    linear-gradient(to bottom, transparent 0, #000 26px);
+/* The light theme keeps the same full-bleed composition on cream: no card,
+   no frame. The band and outlines lose saturation, not shape. */
+[data-theme="light"] .hero-band {
+  background: linear-gradient(
+    180deg,
+    rgba(120, 88, 34, 0) 0%,
+    rgba(146, 108, 42, 0.24) 22%,
+    rgba(176, 134, 66, 0.44) 38%,
+    rgba(206, 166, 96, 0.6) 46%,
+    rgba(228, 190, 126, 0.68) 50%,
+    rgba(174, 132, 64, 0.5) 57%,
+    rgba(138, 100, 40, 0.3) 74%,
+    rgba(120, 88, 34, 0.1) 90%,
+    rgba(120, 88, 34, 0) 100%
+  );
 }
 
-/* The person is never mirrored: in RTL the plate simply moves to the other
-   side with the copy, and its face keeps pointing the same way. Light theme
-   frames it instead, on every width where the plate sits beside the copy. */
-@media (min-width: 761px) {
-  [data-theme="light"] .hero-stage {
-    inset-block: clamp(16px, 2.4vw, 34px);
-    inset-inline-end: 0;
-    align-items: stretch;
-    overflow: hidden;
-    border-radius: 20px;
-    background: #0b0b0d;
-    box-shadow:
-      0 0 0 1px rgba(150, 108, 38, 0.32),
-      0 42px 90px -62px rgba(72, 50, 16, 0.62);
-  }
-
-  /* Inside the frame the artwork is faithfully itself: no fades, no tinting. */
-  [data-theme="light"] .hero-artwork {
-    border-radius: inherit;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
+[data-theme="light"] .hero-band::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 250, 238, 0) 0%,
+    rgba(255, 246, 224, 0.5) 26%,
+    rgba(255, 252, 240, 0.95) 58%,
+    rgba(255, 246, 224, 0.35) 84%,
+    rgba(255, 246, 224, 0) 100%
+  );
 }
 
-/* --- copy ------------------------------------------------------------ */
+[data-theme="light"] .hero-portrait {
+  filter: brightness(1.01) saturate(0.98) drop-shadow(0 28px 44px rgba(94, 68, 26, 0.22));
+}
+
+/* --- copy ------------------------------------------------------------- */
 
 .hero-copy {
   position: relative;
@@ -2832,7 +2904,7 @@ textarea.field-input {
 }
 
 .hero-lead {
-  max-width: 46ch;
+  max-width: 44ch;
   margin-bottom: clamp(26px, 2.8vw, 36px);
   font-size: clamp(1rem, 0.95rem + 0.28vw, 1.14rem);
   line-height: 1.75;
@@ -2894,8 +2966,8 @@ textarea.field-input {
   }
 }
 
-/* Tablets keep the reference's split composition: the copy column narrows and
-   the plate still sits beside it, exactly like the 761px-wide reference. */
+/* Tablets keep the reference's split composition: copy beside a full-bleed
+   portrait, just smaller. */
 @media (min-width: 761px) and (max-width: 1100px) {
   .hero-copy {
     width: min(100%, 46%);
@@ -2909,25 +2981,23 @@ textarea.field-input {
     font-size: clamp(2.4rem, 1.2rem + 4.2vw, 3.9rem);
   }
 
-  /* A slightly shorter plate keeps the face clear of the copy column. */
-  .hero-artwork {
-    max-height: 90%;
+  .hero-stage {
+    width: 54%;
   }
 
-  /* The mounted light panel is shorter here so it never reaches the copy,
-     and it sits level with the copy instead of hugging the hero's baseline. */
-  [data-theme="light"] .hero-stage {
-    inset-block: 50% auto;
-    height: clamp(300px, 56vh, 520px);
-    transform: translateY(-50%);
+  .hero-portrait {
+    height: 76%;
+    inset-inline-end: 0;
   }
 
-  [data-theme="light"] .hero-artwork {
-    max-height: none;
-    height: 100%;
+  .hero-diamonds {
+    top: 52%;
+    width: 46%;
   }
 }
 
+/* Stacked phones and small tablets: copy first, the same composition under
+   it, still full-bleed and cropped by the section edges. */
 @media (max-width: 760px) {
   .hero-inner {
     display: block;
@@ -2945,34 +3015,38 @@ textarea.field-input {
     font-size: clamp(3rem, 2rem + 7vw, 5.4rem);
   }
 
-  /* Stacked layout: the artwork keeps its composition under the copy and runs
-     to the section edges, its top edge dissolving into the stage. */
-  .hero-stage,
-  [data-theme="light"] .hero-stage {
+  .hero-stage {
     position: relative;
     inset: auto;
-    display: block;
-    height: auto;
-    margin: clamp(10px, 3vw, 22px) calc(-1 * var(--pad-inline)) 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    overflow: visible;
-    transform: none;
+    width: auto;
+    height: clamp(360px, 92vw, 540px);
+    margin: clamp(12px, 3vw, 22px) calc(-1 * var(--pad-inline)) 0;
   }
 
-  .hero-stage::before {
-    display: none;
+  .hero-portrait {
+    height: 104%;
+    inset-inline-end: -3%;
   }
 
-  .hero-artwork {
-    width: 100%;
-    height: clamp(360px, 74vw, 620px);
-    object-fit: cover;
-    object-position: 58% 0%;
-    border-radius: 0;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 48px);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 48px);
+  .hero-glow {
+    inset: -8% -10% 0 -14%;
+  }
+
+  .hero-band {
+    inset-inline-start: -12%;
+    bottom: -10%;
+    width: 150%;
+    height: 30%;
+  }
+
+  .hero-diamonds {
+    inset-inline-start: -6%;
+    top: 40%;
+    width: 44%;
+  }
+
+  .hero-rule {
+    top: 22%;
   }
 }
 
@@ -2994,7 +3068,13 @@ textarea.field-input {
     gap: 8px;
   }
 
-  .hero-artwork {
-    height: clamp(340px, 96vw, 460px);
+  .hero-stage {
+    height: clamp(330px, 96vw, 440px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-portrait {
+    filter: none;
   }
 }

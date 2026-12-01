@@ -16,13 +16,13 @@ register = template.Library()
 
 @register.simple_tag
 def hero_artwork() -> dict[str, str]:
-    """``{"webp": url, "png": url}`` for the hero artwork plate.
+    """``{"webp": url, "png": url}`` for the hero portrait cut-out.
 
-    The plate is the supplied reference banner with its baked-in words,
-    navigation, buttons and icons removed, so the hero's copy stays real HTML.
+    The cut-out is made from the owner's own photograph, so the reference's
+    full-bleed portrait sits on the hero with no card, frame or baked words.
     """
     found: dict[str, str] = {}
-    for name in ("img/hero-artwork.webp", "img/hero-artwork.png"):
+    for name in ("img/hero-portrait.webp", "img/hero-portrait.png"):
         if finders.find(name):
             found[name.rsplit(".", 1)[1]] = static(name)
     return {"webp": found.get("webp", ""), "png": found.get("png", "")}
