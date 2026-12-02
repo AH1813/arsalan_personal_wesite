@@ -40,13 +40,13 @@ JOURNEY_ENTRIES = [
         "kind": "learning",
         "order": 20,
         "role": "Learning Python & Django",
-        "role_fa": "یادگیری پایتون و دجانگو",
+        "role_fa": "یادگیری پایتون و جنگو",
         "description": (
             "Studying Python programming and Django, gradually building real "
             "backend knowledge and practical coding skills."
         ),
         "description_fa": (
-            "شناخت زبان پایتون و فریم‌ورک دجانگو و تقویت تدریجی دانش بک‌اند و "
+            "شناخت زبان پایتون و فریم‌ورک جنگو و تقویت تدریجی دانش بک‌اند و "
             "مهارت‌های عملی برنامه‌نویسی."
         ),
     },
@@ -77,7 +77,7 @@ JOURNEY_ENTRIES = [
         ),
         "description_fa": (
             "یک پروژه شخصی: توسعه یک فروشگاه آنلاین فارسی و راست‌چین برای مواد "
-            "غذایی با دیجانتو و پایتون."
+            "غذایی با جنگو و پایتون."
         ),
     },
     {
@@ -106,7 +106,7 @@ JOURNEY_ENTRIES = [
             "and Persian, RTL support, and a premium editorial design."
         ),
         "description_fa": (
-            "ساخت وب‌سایت پرتفولیوی شخصی‌ام با دیجانتو، شامل زبان‌های انگلیسی و "
+            "ساخت وب‌سایت پرتفولیوی شخصی‌ام با جنگو، شامل زبان‌های انگلیسی و "
             "فارسی، پشتیبانی راست‌چین و یک طراحی بصری مجلتی."
         ),
     },

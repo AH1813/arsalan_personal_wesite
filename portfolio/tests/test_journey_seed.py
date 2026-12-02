@@ -45,7 +45,7 @@ class JourneySeedTests(TestCase):
         Experience.objects.all().delete()
         existing = Experience.objects.create(
             role="Learning Python & Django",
-            role_fa="یادگیری پایتون و دجانگو",
+            role_fa="یادگیری پایتون و جنگو",
             description="Copy the owner wrote.",
             description_fa="متن دلخواه فارسی.",
             order=99,
@@ -64,7 +64,7 @@ class JourneySeedTests(TestCase):
         self.seed()
         entry = Experience.objects.get(seed_key="journey-python-django")
         entry.role = "Python and Django, restudied"
-        entry.role_fa = "پایتون و دجانگو، بازخوانی"
+        entry.role_fa = "پایتون و جنگو، بازخوانی"
         entry.save()
         self.seed()
         self.assertEqual(Experience.objects.count(), SEEDED_COUNT)
