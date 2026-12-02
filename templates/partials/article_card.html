@@ -14,7 +14,7 @@
       <div class="article-meta">
         <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|ldate:"M j, Y" }}</time>
         <span aria-hidden="true">·</span>
-        <span>{% t "common.reading_time" minutes=article.reading_minutes %}</span>
+        <span>{% t "common.reading_time" minutes=article.reading_minutes|localize_number %}</span>
       </div>
       <h3>{{ article.display_title }}</h3>
       <p>{{ article.display_excerpt }}</p>

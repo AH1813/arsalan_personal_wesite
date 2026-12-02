@@ -24,6 +24,12 @@ from portfolio.models import (
     Technology,
 )
 
+# Persian names for the demo tags; technology names keep their usual spelling.
+TAG_TRANSLATIONS = {
+    "Design": "طراحی",
+    "Writing": "نوشتن",
+}
+
 PROJECTS = [
     {
         "title": "Aurora — Editorial portfolio engine",
@@ -312,7 +318,11 @@ class Command(BaseCommand):
             article.tags.set(
                 [
                     Tag.objects.get_or_create(
-                        name=name, defaults={"slug": name.lower().replace(" ", "-")}
+                        name=name,
+                        defaults={
+                            "slug": name.lower().replace(" ", "-"),
+                            "name_fa": TAG_TRANSLATIONS.get(name, ""),
+                        },
                     )[0]
                     for name in data.get("tags", [])
                 ]

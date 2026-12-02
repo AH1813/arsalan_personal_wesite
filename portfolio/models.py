@@ -190,7 +190,7 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
     hero_lead_fa = models.TextField(
         blank=True,
         default=(
-            "با فناوری‌های مدرن و ذهنی خلاق، تجربه‌های دیجیتالی می‌سازم که "
+            "با فناوری‌های مدرن و نگاهی خلاق، تجربه‌های دیجیتالی می‌سازم که "
             "تفاوت ایجاد می‌کنند."
         ),
     )
@@ -205,8 +205,8 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
     about_short_fa = models.TextField(
         blank=True,
         default=(
-            "این معرفی کوتاه را با چند خط درباره آنچه می‌سازید و اکنون به چه "
-            "چیزی کنجکاوید جایگزین کنید."
+            "این معرفی کوتاه را با چند خط درباره آنچه می‌سازید و آنچه اکنون "
+            "کنجکاوتان کرده است جایگزین کنید."
         ),
     )
     biography = models.TextField(
@@ -221,11 +221,11 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
     biography_fa = models.TextField(
         blank=True,
         default=(
-            "زندگی‌نامه شما اینجا قرار می‌گیرد. با استفاده از پنل مدیریت → "
+            "زندگی‌نامه‌تان اینجا قرار می‌گیرد. با استفاده از پنل مدیریت → "
             "تنظیمات سایت داستان خود را بگویید: از کجا شروع کردید، امروز روی "
             "چه چیزی تمرکز دارید و می‌خواهید به چه کاری شناخته شوید. این "
-            "پاراگراف یک جایگزین مشخص است تا پیش از نوشتن آن، چیدمان کامل "
-            "بماند."
+            "پاراگراف جایگزین موقتی است تا پیش از نوشتن متن واقعی، چیدمان "
+            "صفحه کامل بماند."
         ),
     )
     philosophy_quote = models.TextField(
@@ -264,7 +264,7 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
         default="Designed with intention. Built for what’s next.",
     )
     footer_note_fa = models.CharField(
-        max_length=160, blank=True, default="با نیت طراحی شده. برای آنچه در پیش است."
+        max_length=160, blank=True, default="با نیت طراحی شده. برای آینده ساخته شده."
     )
 
     meta_description = models.CharField(
@@ -379,7 +379,13 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
         copy, so the About page can keep the layout honest instead of presenting
         placeholder text as the owner's real story."""
         text = self.display_biography
-        return text.startswith("Your biography goes here") or text.startswith("زندگی\u200cنامه شما اینجا قرار می\u200cگیرد")
+        return text.startswith(
+            (
+                "Your biography goes here",
+                "زندگی\u200cنامه شما اینجا",
+                "زندگی\u200cنامه\u200cتان اینجا",
+            )
+        )
 
     @property
     def biography_paragraphs(self) -> list[str]:

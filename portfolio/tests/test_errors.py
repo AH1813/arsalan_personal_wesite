@@ -52,7 +52,7 @@ class ErrorHandlerTests(SiteTestCase):
     def test_persian_403_and_500_handlers(self):
         with translation.override("fa"):
             forbidden = views.error_403(self._request("fa"))
-            self.assertContains(forbidden, "دسترسی مجاز نیست", status_code=403)
+            self.assertContains(forbidden, "دسترسی غیرمجاز", status_code=403)
             server_error = views.error_500(self._request("fa"))
             self.assertContains(server_error, "خطایی رخ داد", status_code=500)
 

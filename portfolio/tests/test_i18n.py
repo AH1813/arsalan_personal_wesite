@@ -183,7 +183,7 @@ class PersianLocalizationRegressionTests(SiteTestCase):
     def test_key_attributes_are_localized(self):
         self._populate()
         response = self.client.get("/fa/")
-        self.assertContains(response, 'aria-label="پوسته"')
+        self.assertContains(response, 'aria-label="حالت نمایش"')
         self.assertContains(response, "رفتن به محتوای اصلی")
 
     def test_copy_link_prompt_is_localized(self):
