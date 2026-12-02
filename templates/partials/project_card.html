@@ -1,6 +1,6 @@
 {% load portfolio_tags %}
 <article class="project-card reveal">
-  <a class="card-link" href="{{ project.get_absolute_url }}" aria-label="{{ project.display_title }}{% t 'projects.view_project' %}">
+  <a class="card-link" href="{{ project.get_absolute_url }}" aria-label="{{ project.display_title }} — {% t 'projects.view_project' %}">
     <div class="project-media" data-shade="{{ index|default:1 }}">
       {% if project.cover_image %}
         <img src="{{ project.cover_image.url }}" alt="{{ project.display_title }}" loading="lazy" decoding="async">

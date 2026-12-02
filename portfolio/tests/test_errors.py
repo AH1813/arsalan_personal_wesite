@@ -61,6 +61,21 @@ class ErrorHandlerTests(SiteTestCase):
             response = views.error_404(self._request("fa"))
             self.assertContains(response, "صفحه پیدا نشد", status_code=404)
 
+    def test_persian_error_pages_are_right_to_left(self):
+        """The error handlers must not override the request's direction."""
+        with translation.override("fa"):
+            for handler, status in (
+                (views.error_400, 400),
+                (views.error_403, 403),
+                (views.error_404, 404),
+                (views.error_500, 500),
+            ):
+                with self.subTest(handler=handler.__name__):
+                    response = handler(self._request("fa"))
+                    self.assertEqual(response.status_code, status)
+                    self.assertContains(response, 'dir="rtl"', status_code=status)
+                    self.assertContains(response, 'lang="fa"', status_code=status)
+
     def test_client_400_for_disallowed_host(self):
         response = self.client.get("/", HTTP_HOST="not-allowed.example")
         self.assertEqual(response.status_code, 400)

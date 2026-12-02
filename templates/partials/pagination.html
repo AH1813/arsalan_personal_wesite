@@ -12,9 +12,9 @@
       {% if num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
         <li>
           {% if num == page_obj.number %}
-            <span class="page-number is-current" aria-current="page">{{ num }}</span>
+            <span class="page-number is-current" aria-current="page">{{ num|localize_number }}</span>
           {% else %}
-            <a class="page-number" href="{% query_string page=num %}">{{ num }}</a>
+            <a class="page-number" href="{% query_string page=num %}">{{ num|localize_number }}</a>
           {% endif %}
         </li>
       {% endif %}

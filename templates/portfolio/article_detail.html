@@ -42,7 +42,7 @@
     <div class="prose article-prose">
       {% for paragraph in article.body_paragraphs %}<p>{{ paragraph }}</p>{% empty %}<p class="muted-note">{% t "common.placeholder_notice" %}</p>{% endfor %}
 
-      {% if article.tags.all %}
+      {% if article.tags.exists %}
       <div class="article-tags">
         <span class="tag-label">{% t "blog.tags" %}</span>
         {% for tag in article.tags.all %}<a class="chip chip-ghost" href="{% url 'blog_list' %}?tag={{ tag.slug|urlencode }}">{{ tag.display_name }}</a>{% endfor %}

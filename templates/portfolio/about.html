@@ -82,9 +82,9 @@
         {% if item.display_description %}<p>{{ item.display_description }}</p>{% endif %}
         {% if item.start_date or item.end_date %}
         <span class="chip chip-ghost">
-          {% if item.start_date %}{{ item.start_date|date:"Y" }}{% endif %}
+          {% if item.start_date %}{{ item.start_date|date:"Y"|localize_number }}{% endif %}
           {% if item.start_date and item.end_date %} — {% endif %}
-          {% if item.end_date %}{{ item.end_date|date:"Y" }}{% endif %}
+          {% if item.end_date %}{{ item.end_date|date:"Y"|localize_number }}{% endif %}
           {% if item.is_current %} — {% t "common.present" %}{% endif %}
         </span>
         {% endif %}

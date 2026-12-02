@@ -130,26 +130,21 @@ def project_list(request):
             | Q(technologies__name__icontains=query)
         ).distinct()
 
+    # The featured lead introduces the archive, so it only makes sense while
+    # browsing. On a search result page it would show a project that does not
+    # match the query and repeat it next to its own card.
     featured_project = None
-    if active_category:
-        featured_project = (
-            Project.objects.published()
-            .filter(featured=True, category=active_category)
-            .order_by("-published_at")
-            .first()
-        )
-    else:
-        featured_project = (
-            Project.objects.published().filter(featured=True).order_by("-published_at").first()
-        )
+    if not query:
+        featured_qs = Project.objects.published().filter(featured=True)
+        if active_category:
+            featured_qs = featured_qs.filter(category=active_category)
+        featured_project = featured_qs.order_by("-published_at").first()
 
-    # Keep the featured lead visually distinct: when it is the first card
-    # of the page, drop it from the grid so the lead does not repeat.
+    # Keep the featured lead visually distinct: it is shown above the grid, so
+    # never repeat it inside the grid (whatever position it has in the results).
     grid_qs = queryset
-    if featured_project and queryset.filter(pk=featured_project.pk).exists():
-        first_on_page = queryset[0].pk if queryset.first() and queryset.first().pk == featured_project.pk else None
-        if first_on_page:
-            grid_qs = queryset.exclude(pk=featured_project.pk)
+    if featured_project:
+        grid_qs = queryset.exclude(pk=featured_project.pk)
 
     context = {
         "page_obj": _paginate(request, grid_qs),
@@ -388,7 +383,7 @@ def _error_response(request, status: int, template: str):
         template,
         {
             "status_code": status,
-            "language_direction": language_direction(),
+            "language_direction": language_direction(current_language()),
         },
         status=status,
     )

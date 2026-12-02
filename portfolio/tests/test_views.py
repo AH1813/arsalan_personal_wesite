@@ -111,6 +111,36 @@ class ProjectViewTests(SiteTestCase):
         response = self.client.get(reverse("project_list"), {"q": "postgres"})
         self.assertContains(response, "Nameless")
 
+    def test_search_hides_the_featured_lead(self):
+        """A featured project must not appear above results it does not match."""
+        make_project(title="Unrelated Featured", featured=True)
+        make_project(title="Matching Project")
+        response = self.client.get(reverse("project_list"), {"q": "matching"})
+        self.assertContains(response, "Matching Project")
+        self.assertNotContains(response, "Unrelated Featured")
+        self.assertIsNone(response.context["featured_project"])
+
+    def test_featured_project_is_not_repeated_in_the_grid(self):
+        featured = make_project(title="Featured Project", featured=True)
+        make_project(title="Second Project")
+        response = self.client.get(reverse("project_list"))
+        self.assertEqual(response.context["featured_project"], featured)
+        self.assertEqual(
+            response.content.decode().count('class="project-title">Featured Project<'), 1
+        )
+
+    def test_pagination_uses_persian_digits(self):
+        for index in range(9):
+            make_project(title=f"Persian page {index}")
+        response = self.client.get("/fa/projects/")
+        self.assertContains(response, "۲")
+        self.assertContains(response, 'href="?page=2"')
+
+    def test_project_card_label_separates_title_and_action(self):
+        make_project(title="Label Project")
+        body = self.client.get(reverse("project_list")).content.decode()
+        self.assertIn('aria-label="Label Project — View project"', body)
+
     def test_detail_page(self):
         project = make_project(title="Detail Page Project")
         response = self.client.get(project.get_absolute_url())
@@ -182,6 +212,11 @@ class BlogViewTests(SiteTestCase):
         response = self.client.get(article.get_absolute_url())
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "portfolio/article_detail.html")
+
+    def test_article_without_tags_hides_the_tag_block(self):
+        article = make_article(title="No Tags Here")
+        response = self.client.get(article.get_absolute_url())
+        self.assertNotContains(response, "article-tags")
 
     def test_article_detail_hidden_for_drafts(self):
         article = make_article(title="Unfinished", is_published=False)

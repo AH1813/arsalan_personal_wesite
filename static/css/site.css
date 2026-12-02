@@ -2134,10 +2134,6 @@ em {
   align-items: center;
 }
 
-[dir="rtl"] .about-intro {
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
-}
-
 .about-name {
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 1.6rem + 4.2vw, 5.2rem);
