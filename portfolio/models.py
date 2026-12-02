@@ -509,6 +509,13 @@ class Experience(LocalizedContentMixin, models.Model):
     description_fa = models.TextField(blank=True)
     order = models.PositiveSmallIntegerField(default=0)
     is_visible = models.BooleanField(default=True)
+    seed_key = models.CharField(
+        max_length=60,
+        blank=True,
+        null=True,
+        unique=True,
+        editable=False,
+    )
 
     class Meta:
         ordering = ["order", "-start_date", "-pk"]
