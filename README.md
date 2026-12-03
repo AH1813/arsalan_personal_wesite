@@ -25,7 +25,7 @@ of an empty gap.
 | Admin | Branded “ARSALAN Studio”, image previews, inline social links, filters, search, bulk publish/feature actions, read-only inbox |
 | SEO | Unique titles/descriptions, canonical URLs, hreflang alternates, Open Graph + Twitter cards, JSON-LD, XML sitemap, robots.txt |
 | Security | Env-based secret key, `DEBUG=False` by default, HTTPS redirect and secure cookies in production, opt-in HSTS, no implicit `X-Forwarded-Proto` trust, CSRF origins, strict Content-Security-Policy on the public site, Permissions-Policy, real image decoding on upload, no hardcoded secrets |
-| Quality | 241 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions and admin |
+| Quality | 265 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions, hashed static assets and admin |
 
 ---
 
@@ -169,7 +169,7 @@ portfolio/
   sitemaps.py           Bilingual XML sitemap
   views.py              Public views + error handlers
   templatetags/         {% t %}, language switch, query string helpers
-  tests/                241 tests
+  tests/                265 tests
   management/commands/  seed_demo
 templates/              base, partials, pages, error pages
 static/                 css/site.css, js/site.js, img/, css/admin.css
@@ -183,7 +183,7 @@ static/                 css/site.css, js/site.js, img/, css/admin.css
 python manage.py check          # system checks
 python manage.py makemigrations # no changes expected
 python manage.py migrate
-python manage.py test           # 241 tests
+python manage.py test           # 265 tests
 python manage.py check --deploy # production hardening review
 ```
 
@@ -215,8 +215,28 @@ python manage.py createsuperuser
 gunicorn config.wsgi:application --bind 0.0.0.0:8000
 ```
 
-* Static files are served by **WhiteNoise** with compression, so no separate web
-  server configuration is required for `/static/`.
+* Static files are served by **WhiteNoise**, so no separate web server config
+  is required for `/static/`. Production uses
+  `whitenoise.storage.CompressedManifestStaticFilesStorage`:
+  `collectstatic` copies every asset under a content-hashed name
+  (`css/site.<hash>.css`), writes `staticfiles.json`, gzips compressible files
+  and rewrites the `url(...)` references inside `site.css` to their hashed
+  images. `{% static %}` resolves through the manifest, so templates never
+  contain a hash.
+  * Run `python manage.py collectstatic --noinput` on **every** release and
+    **restart the app afterwards**: the manifest and WhiteNoise's file index
+    are read at startup.
+  * Hashed files get `Cache-Control: max-age=315360000, public, immutable`
+    (ten years); every other static file — including the unhashed copies kept
+    so a visitor with an older HTML page still loads its stylesheet — gets
+    `max-age=60, public` and is revalidated. HTML responses are never cached
+    here.
+  * A name that is missing from the manifest raises
+    `ValueError: Missing staticfiles manifest entry for '…'` instead of serving
+    a wrong file. That means `collectstatic` was skipped or `STATIC_ROOT` does
+    not match the directory being served.
+  * With `DEBUG=True` (and under `manage.py test`) plain static storage is used,
+    so development needs no manifest and `runserver` serves `static/` directly.
 * Uploaded images live in `media/` — point your reverse proxy (nginx, Caddy) at
   that directory, and keep it on persistent storage.
 * Terminate TLS at the proxy and forward `X-Forwarded-Proto: https`; set

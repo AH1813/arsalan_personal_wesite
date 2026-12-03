@@ -27,9 +27,29 @@
 
 ## Static & media
 
+Production uses `whitenoise.storage.CompressedManifestStaticFilesStorage`: every
+asset is collected under a content-hashed name and `{% static %}` resolves it
+through `staticfiles/staticfiles.json`. Run the collection on **every** release
+(after copying the new code), never once per server.
+
 - [ ] `python manage.py collectstatic --noinput`
+- [ ] `staticfiles/staticfiles.json` exists and `staticfiles/` contains the
+      hashed names, e.g. `css/site.<hash>.css`, `js/site.<hash>.js`,
+      `img/favicon.<hash>.svg`, plus `.gz` siblings for CSS/JS/SVG.
+- [ ] Restart the application (gunicorn) **after** `collectstatic`: both the
+      manifest and WhiteNoise's file index are read at startup.
+- [ ] Load a page and check that its stylesheet URL contains a hash and returns
+      200 with `Cache-Control: max-age=315360000, public, immutable`.
+- [ ] Check that the unhashed `/static/css/site.css` also returns 200, with
+      `Cache-Control: max-age=60, public` (kept for visitors holding an older
+      HTML page).
+- [ ] Never hard-code a hashed filename in a template, CSS file or document;
+      use `{% static %}` and relative `url(...)` references so the next release
+      gets new names automatically.
+- [ ] If a page fails with `ValueError: Missing staticfiles manifest entry for
+      '…'`, `collectstatic` did not run (or ran against a different
+      `STATIC_ROOT`). Do not work around it by disabling the manifest.
 - [ ] Make sure `media/` is on persistent storage and served by your web server.
-- [ ] Confirm `/static/css/site.css` loads with a 200 response in production.
 
 ## Server
 
@@ -55,7 +75,7 @@
       To trial a new third-party asset safely, set `CSP_REPORT_ONLY=True` first.
 - [ ] `Permissions-Policy` is sent with `camera`, `microphone`, `geolocation`,
       `payment` and `usb` disabled.
-- [ ] `python manage.py test` — all 241 tests pass.
+- [ ] `python manage.py test` — all 265 tests pass.
 - [ ] `python manage.py makemigrations --check --dry-run` — no missing migrations.
 - [ ] Home, About, Projects, Journal, Contact load over HTTPS.
 - [ ] `/fa/` renders right-to-left and the switcher preserves the page.

@@ -297,16 +297,42 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# ``collectstatic`` copies every asset into STATIC_ROOT and writes a manifest
+# of content-hashed names (``css/site.<hash>.css``).  Production serves those
+# hashed names, so a release never reuses a cached URL for different bytes and
+# WhiteNoise can safely mark them immutable.  The manifest storage used here
+# also writes gzip/brotli siblings and rewrites the ``url(...)`` references
+# inside collected CSS to their hashed images.
+#
+# Only ``collectstatic`` writes the manifest, so development and the test-suite
+# keep the plain storage: ``{% static %}`` returns the unhashed path and a fresh
+# clone works without running ``collectstatic`` first.
+def staticfiles_backend(debug: bool = DEBUG, testing: bool = TESTING) -> str:
+    if debug or testing:
+        return "django.contrib.staticfiles.storage.StaticFilesStorage"
+    return "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+
+STATICFILES_BACKEND = staticfiles_backend()
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {
-        "BACKEND": (
-            "whitenoise.storage.CompressedStaticFilesStorage"
-            if not DEBUG
-            else "django.contrib.staticfiles.storage.StaticFilesStorage"
-        )
-    },
+    "staticfiles": {"BACKEND": STATICFILES_BACKEND},
 }
+
+# A missing manifest entry is a hard failure, never a silently served unhashed
+# file: Django raises ``ValueError: Missing staticfiles manifest entry for
+# '...'`` (also when ``staticfiles.json`` itself is absent) and the request
+# fails loudly.  Run ``collectstatic`` on every deploy.
+WHITENOISE_MANIFEST_STRICT = True
+
+# Static file cache headers, produced by WhiteNoise:
+#   * content-hashed names -> ``max-age=315360000, public, immutable`` (detected
+#     through the manifest, so only genuinely versioned files get it);
+#   * everything else, including the unhashed copies kept for visitors holding
+#     an older HTML page -> a short lifetime that revalidates quickly.
+# HTML responses are rendered by Django and never receive a cache header here.
+WHITENOISE_MAX_AGE = env_int("WHITENOISE_MAX_AGE", 0 if DEBUG else 60)
 
 # Uploads are validated per-model as well; this is the global safety net.
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
