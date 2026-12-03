@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load portfolio_tags %}
+
+{% block title %}{% t "seo.resume_title" %} — {{ site.display_full_name }}{% endblock %}
+{% block meta_description %}{% t "resume.lead" %}{% endblock %}
+{% block og_title %}{{ site.display_full_name }} — {% t "seo.resume_title" %}{% endblock %}
+{% block og_description %}{% t "resume.lead" %}{% endblock %}
+{% block body_class %}resume-page{% endblock %}
+
+{% block structured_data %}
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"ProfilePage","inLanguage":"{{ current_language }}","url":"{{ canonical_url|escapejs }}","mainEntity":{"@type":"Person","name":"{{ site.display_full_name|escapejs }}","jobTitle":"{{ site.display_job_title|escapejs }}","url":"{{ canonical_url|escapejs }}"{% if site.email %},"email":"{{ site.email|escapejs }}"{% endif %}{% if social_links %},"sameAs":[{% for link in social_links %}"{{ link.url|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]{% endif %}}}
+  </script>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero section resume-hero">
+  <p class="eyebrow reveal"><span class="pulse" aria-hidden="true"></span>{% t "resume.eyebrow" %}</p>
+  <h1 class="reveal">{{ site.display_full_name }}</h1>
+  <p class="lead reveal">{{ site.display_job_title }}</p>
+  <div class="resume-actions reveal">
+    <a class="button button-gold" href="{% url 'resume_pdf' %}" type="application/pdf">
+      {% t "resume.download" %}<svg aria-hidden="true"><use href="#icon-arrow-down"></use></svg>
+    </a>
+    <p class="resume-actions-note">{% t "resume.download_note" %}</p>
+  </div>
+</section>
+
+<section class="section resume-section">
+  <article class="resume-doc" aria-labelledby="resume-title">
+    <header class="resume-doc-head">
+      <p class="section-label"><span>{% t "resume.eyebrow" %}</span></p>
+      <h2 id="resume-title">{{ site.display_full_name }}</h2>
+      <p class="resume-doc-role">{{ site.display_job_title }}</p>
+
+      {% if resume.contact %}
+      <ul class="resume-contact">
+        {% for item in resume.contact %}
+        <li>
+          <span class="resume-contact-label">{{ item.label }}</span>
+          {% if item.url %}<a href="{{ item.url }}">{{ item.value }}</a>{% else %}<span>{{ item.value }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted-note">{% t "resume.contact_empty" %}</p>
+      {% endif %}
+    </header>
+
+    <div class="resume-body">
+      {% for section in resume.sections %}
+      <section class="resume-block resume-block-{{ section.key }}">
+        <h3 class="resume-block-title">
+          <span class="num">{{ forloop.counter|localize_number }}</span>{{ section.heading }}
+        </h3>
+
+        {% for paragraph in section.paragraphs %}
+        <p class="resume-text">{{ paragraph }}</p>
+        {% endfor %}
+
+        {% if section.groups %}
+        <dl class="resume-skills">
+          {% for group in section.groups %}
+          <div class="resume-skill-row">
+            <dt>{{ group.title }}</dt>
+            <dd>{{ group.items|join:" · " }}</dd>
+          </div>
+          {% endfor %}
+        </dl>
+        {% endif %}
+
+        {% if section.entries %}
+        <ol class="resume-entries">
+          {% for entry in section.entries %}
+          <li class="resume-entry">
+            <h4>{{ entry.title }}</h4>
+            {% if entry.meta %}<p class="resume-entry-meta">{{ entry.meta }}</p>{% endif %}
+            {% for line in entry.lines %}<p class="resume-text">{{ line }}</p>{% endfor %}
+          </li>
+          {% endfor %}
+        </ol>
+        {% endif %}
+      </section>
+      {% empty %}
+      <p class="muted-note">{% t "resume.empty" %}</p>
+      {% endfor %}
+    </div>
+
+    {% if resume.links %}
+    <footer class="resume-doc-foot">
+      <h3 class="resume-block-title"><span>{% t "resume.links" %}</span></h3>
+      <ul class="resume-links">
+        {% for link in resume.links %}
+        <li>
+          <a href="{{ link.url }}"{% if not link.is_mail %} target="_blank" rel="noopener noreferrer"{% endif %}>
+            <span class="resume-link-label">{{ link.label }}</span>
+            <span class="resume-link-url">{{ link.value }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </footer>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

@@ -34,6 +34,7 @@ ALLOWED_LATIN = {
     "minutes",
     "name",
     "number",  # format placeholder, not visible text
+    "page",  # format placeholder, not visible text
     "total",  # format placeholder, not visible text
     "you@example.com",
 }

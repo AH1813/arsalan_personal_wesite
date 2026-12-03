@@ -9,5 +9,12 @@ whitenoise==6.12.0
 # Production WSGI server
 gunicorn==27.0.1
 
+# Bilingual PDF résumé (A4, Persian shaping + bidi, embedded Vazirmatn font).
+# ReportLab writes the PDF; arabic-reshaper and python-bidi shape and reorder
+# Persian text. All three are pure Python/wheel installs: no system libraries.
+reportlab==4.4.4
+arabic-reshaper==3.0.0
+python-bidi==0.6.6
+
 # PostgreSQL is optional: install requirements-postgres.txt as well when
 # DB_ENGINE is set to django.db.backends.postgresql.

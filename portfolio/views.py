@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from .forms import ContactForm
 from .i18n import current_language, language_direction, translate
+from .resume import build_resume
 from .models import (
     Article,
     ArticleCategory,
@@ -189,6 +190,43 @@ def project_detail(request, slug: str):
         "tech_keywords": ", ".join(tech.display_name for tech in technologies),
     }
     return render(request, "portfolio/project_detail.html", context)
+
+
+# ---------------------------------------------------------------------------
+# Résumé
+# ---------------------------------------------------------------------------
+def resume(request):
+    """Bilingual résumé page; the document itself is built from the database."""
+    return render(
+        request,
+        "portfolio/resume.html",
+        {"resume": build_resume(current_language())},
+    )
+
+
+def resume_pdf(request):
+    """Generate the PDF for the current language on every request.
+
+    Nothing is stored on disk and no response is cached, so editing a skill, a
+    project or a contact detail in Django Admin is visible in the very next
+    download.
+    """
+    # Imported lazily so a missing PDF dependency only affects this endpoint
+    # (``manage.py check`` reports it as portfolio.E003).
+    from .resume_pdf import build_resume_pdf
+
+    language = current_language()
+    data = build_resume(language)
+    pdf = build_resume_pdf(data)
+
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="{data.filename}"'
+    response["Content-Length"] = str(len(pdf))
+    response["Content-Language"] = language
+    response["Cache-Control"] = "no-store, max-age=0"
+    response["Pragma"] = "no-cache"
+    response["X-Robots-Tag"] = "noindex"
+    return response
 
 
 # ---------------------------------------------------------------------------

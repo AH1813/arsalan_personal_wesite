@@ -110,7 +110,13 @@ class SiteSettingsAdmin(StyledAdminMixin, admin.ModelAdmin):
                     ("location", "location_fa"),
                     ("email", "phone"),
                     "resume_url",
-                )
+                ),
+                "description": (
+                    "These details appear on the contact page and in the header of the "
+                    "generated PDF résumé. Leave a field empty to hide it; nothing is "
+                    "invented. The PDF is rebuilt from this content on every download, "
+                    "so resume_url is only needed for an external copy."
+                ),
             },
         ),
         (

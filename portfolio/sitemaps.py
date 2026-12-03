@@ -28,6 +28,7 @@ def _entries() -> list[dict]:
     entries: list[dict] = [
         {"name": "home", "changefreq": "weekly", "priority": "1.0", "lastmod": None},
         {"name": "about", "changefreq": "monthly", "priority": "0.8", "lastmod": None},
+        {"name": "resume", "changefreq": "monthly", "priority": "0.8", "lastmod": None},
         {"name": "project_list", "changefreq": "weekly", "priority": "0.9", "lastmod": None},
         {"name": "blog_list", "changefreq": "weekly", "priority": "0.9", "lastmod": None},
         {"name": "contact", "changefreq": "yearly", "priority": "0.7", "lastmod": None},

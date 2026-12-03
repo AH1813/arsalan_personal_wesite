@@ -263,6 +263,35 @@ EN: dict[str, str] = {
     "footer.contact_cta": "Have a project in mind?",
 
     # SEO -------------------------------------------------------------------
+    # Résumé ----------------------------------------------------------------
+    "nav.resume": "Résumé",
+    "seo.resume_title": "Résumé",
+    "resume.eyebrow": "Curriculum vitae",
+    "resume.lead": (
+        "A concise, print-ready overview of my skills, projects and studies, "
+        "generated from the content of this website."
+    ),
+    "resume.download": "Download PDF",
+    "resume.download_note": "A4 · generated from the current website content",
+    "resume.summary": "Summary",
+    "resume.skills": "Technical skills",
+    "resume.projects": "Selected projects",
+    "resume.education": "Education & learning",
+    "resume.experience": "Work experience",
+    "resume.achievements": "Achievements",
+    "resume.contact": "Contact",
+    "resume.links": "Elsewhere",
+    "resume.contact_empty": "Contact details have not been published yet.",
+    "resume.empty": (
+        "This résumé will be complete once the website content is filled in."
+    ),
+    "resume.status_label": "Status",
+    "resume.page_of": "Page {page} of {total}",
+    "resume.document_title": "Résumé",
+    "resume.document_subject": "Résumé generated from the ARSALAN website",
+    "resume.document_keywords": "résumé, curriculum vitae, software development",
+    "contact.phone_label": "Phone",
+
     "seo.home_title": "Personal website & portfolio",
     "seo.about_title": "About",
     "seo.projects_title": "Projects",
@@ -502,6 +531,32 @@ FA: dict[str, str] = {
     "footer.built_with": "ساخته‌شده با Django",
     "footer.tagline_fallback": "با نیت طراحی شده. برای آینده ساخته شده.",
     "footer.contact_cta": "پروژه‌ای در ذهن دارید؟",
+
+    "nav.resume": "رزومه",
+    "seo.resume_title": "رزومه",
+    "resume.eyebrow": "رزومهٔ حرفه‌ای",
+    "resume.lead": (
+        "نمایی فشرده و آمادهٔ چاپ از مهارت‌ها، پروژه‌ها و مسیر یادگیری من که از "
+        "محتوای همین وب‌سایت ساخته می‌شود."
+    ),
+    "resume.download": "دریافت فایل پی‌دی‌اف",
+    "resume.download_note": "اندازهٔ استاندارد چاپ · ساخته‌شده از محتوای به‌روز وب‌سایت",
+    "resume.summary": "خلاصهٔ حرفه‌ای",
+    "resume.skills": "مهارت‌های فنی",
+    "resume.projects": "پروژه‌های منتخب",
+    "resume.education": "تحصیلات و یادگیری",
+    "resume.experience": "تجربهٔ کاری",
+    "resume.achievements": "دستاوردها",
+    "resume.contact": "راه‌های تماس",
+    "resume.links": "شبکه‌های اجتماعی",
+    "resume.contact_empty": "اطلاعات تماس هنوز منتشر نشده است.",
+    "resume.empty": "این رزومه پس از تکمیل محتوای وب‌سایت کامل می‌شود.",
+    "resume.status_label": "وضعیت",
+    "resume.page_of": "صفحهٔ {page} از {total}",
+    "resume.document_title": "رزومه",
+    "resume.document_subject": "رزومهٔ ساخته‌شده از وب‌سایت ارسلان",
+    "resume.document_keywords": "رزومه، توسعهٔ نرم‌افزار",
+    "contact.phone_label": "تلفن",
 
     "seo.home_title": "وب‌سایت شخصی و نمونه‌کارها",
     "seo.about_title": "درباره من",

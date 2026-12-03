@@ -18,6 +18,7 @@ def _nav_items() -> list[dict[str, str]]:
     definitions = [
         ("nav.home", "home"),
         ("nav.about", "about"),
+        ("nav.resume", "resume"),
         ("nav.projects", "project_list"),
         ("nav.blog", "blog_list"),
         ("nav.contact", "contact"),
@@ -51,6 +52,8 @@ def site_context(request):
     section_map = {
         "home": "home",
         "about": "about",
+        "resume": "resume",
+        "resume_pdf": "resume",
         "project_list": "project_list",
         "project_detail": "project_list",
         "blog_list": "blog_list",

@@ -196,7 +196,7 @@ class HeroTests(TestCase):
         links = page.find_all("a", "nav-link")
         self.assertEqual(
             [link["attrs"]["href"] for link in links],
-            ["/", "/about/", "/projects/", "/journal/", "/contact/"],
+            ["/", "/about/", "/resume/", "/projects/", "/journal/", "/contact/"],
         )
         active = [link for link in links if link["attrs"].get("aria-current") == "page"]
         self.assertEqual([link["attrs"]["href"] for link in active], ["/"])

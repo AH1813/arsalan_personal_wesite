@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from django.conf import settings
 from django.core.checks import Error, Warning, register
 
@@ -34,6 +36,45 @@ def contact_email_is_configured(app_configs, **kwargs):
                 "but no notification email is sent.",
                 hint="Set CONTACT_NOTIFY_EMAIL in the environment to enable notifications.",
                 id="portfolio.W001",
+            )
+        )
+    return messages
+
+
+@register()
+def resume_pdf_is_renderable(app_configs, **kwargs):
+    """The résumé PDF must never fall back to a font without Persian glyphs."""
+    messages = []
+    try:
+        import arabic_reshaper  # noqa: F401
+        import reportlab  # noqa: F401
+        from bidi.algorithm import get_display  # noqa: F401
+    except ImportError as exc:
+        messages.append(
+            Error(
+                f"PDF résumé dependencies are not installed: {exc}.",
+                hint="Run `pip install -r requirements.txt` to install reportlab, "
+                "arabic-reshaper and python-bidi.",
+                id="portfolio.E003",
+            )
+        )
+        return messages
+
+    font_dir = Path(__file__).resolve().parent / "fonts"
+    missing = [
+        name
+        for name in ("Vazirmatn-Regular.ttf", "Vazirmatn-Bold.ttf")
+        if not (font_dir / name).is_file()
+    ]
+    if missing:
+        messages.append(
+            Error(
+                f"Résumé font files are missing: {', '.join(missing)}.",
+                hint=(
+                    "Restore the bundled Vazirmatn files in portfolio/fonts/ "
+                    "(SIL OFL, see portfolio/fonts/OFL.txt)."
+                ),
+                id="portfolio.E004",
             )
         )
     return messages
