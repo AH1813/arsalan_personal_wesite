@@ -6,8 +6,10 @@ from django import template
 from django.contrib.staticfiles import finders
 from django.template.defaultfilters import date as django_date
 from django.templatetags.static import static
+from django.utils.html import format_html
+from django.utils.safestring import SafeString
 
-from ..i18n import current_language, translate
+from ..i18n import current_language, language_direction, translate
 from ..langtools import localize_number as _localize_number
 from ..langtools import switch_language_path
 
@@ -66,6 +68,19 @@ def query_string(context, **kwargs) -> str:
     # string, so a "clear filters" link rendered on a filtered page would keep
     # the filter. Fall back to the bare path instead.
     return request.path if request is not None else "/"
+
+
+@register.simple_tag
+def content_attributes(obj, field: str) -> SafeString:
+    """``lang``/``dir`` attributes for one localized field.
+
+    A Persian page that falls back to English for a field marks that block as
+    English, so missing translations are never presented as Persian text.
+    """
+    language = current_language()
+    if hasattr(obj, "localized_language"):
+        language = obj.localized_language(field)
+    return format_html('lang="{}" dir="{}"', language, language_direction(language))
 
 
 @register.filter

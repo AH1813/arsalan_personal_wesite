@@ -23,6 +23,9 @@
 - [ ] `python manage.py migrate`
 - [ ] `python manage.py createsuperuser`
 - [ ] Create Site settings, projects, articles, skills and timeline entries in `/admin/`.
+- [ ] Project case-study fields and gallery images are optional: add only real
+      screenshots, alt text, problem/features/challenges and status; empty
+      sections stay hidden on the public page.
 - [ ] Remove or replace the demo content if you ran `python manage.py seed_demo`.
 
 ## Static & media
@@ -89,7 +92,7 @@ start/restart the app → verify the hashed asset URLs.
       To trial a new third-party asset safely, set `CSP_REPORT_ONLY=True` first.
 - [ ] `Permissions-Policy` is sent with `camera`, `microphone`, `geolocation`,
       `payment` and `usb` disabled.
-- [ ] `python manage.py test` — all 291 tests pass.
+- [ ] `python manage.py test` — all 315 tests pass.
 - [ ] `python manage.py makemigrations --check --dry-run` — no missing migrations.
 - [ ] Home, About, Projects, Journal, Contact load over HTTPS.
 - [ ] `/fa/` renders right-to-left and the switcher preserves the page.

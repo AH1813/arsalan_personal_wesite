@@ -66,6 +66,11 @@ def _unique_slug(model: type[models.Model], value: str, field: str = "slug") -> 
     return candidate
 
 
+def _paragraphs(text: str) -> list[str]:
+    """Split editable prose on blank lines, dropping empty chunks."""
+    return [chunk.strip() for chunk in re.split(r"\n\s*\n", text or "") if chunk.strip()]
+
+
 class LocalizedContentMixin:
     """Pick the translation for the active language with a safe fallback."""
 
@@ -76,6 +81,20 @@ class LocalizedContentMixin:
             return base
         translated = getattr(self, f"{field_name}_{lang}", "") or ""
         return translated or base
+
+    def localized_language(self, field_name: str) -> str:
+        """Language actually used by ``localized`` for this field.
+
+        Persian pages fall back to English when a translation is empty; the
+        templates mark those blocks with ``lang``/``dir`` so English text is
+        never presented as if it were Persian.
+        """
+        lang = (get_language() or settings.LANGUAGE_CODE).split("-")[0]
+        if lang != settings.LANGUAGE_CODE and (
+            getattr(self, f"{field_name}_{lang}", "") or ""
+        ).strip():
+            return lang
+        return settings.LANGUAGE_CODE
 
 
 class TimeStampedModel(models.Model):
@@ -649,6 +668,43 @@ class Project(PublishableModel, LocalizedContentMixin):
     )
     description_fa = models.TextField(blank=True)
 
+    # Optional case-study sections.  Every field is blank by default so an
+    # existing project keeps rendering exactly as before; nothing is invented
+    # to fill them in.
+    problem = models.TextField(
+        blank=True,
+        help_text=(
+            "Optional: the problem or purpose behind the project. Leave blank "
+            "to hide the section. A blank line starts a new paragraph."
+        ),
+    )
+    problem_fa = models.TextField(blank=True)
+    features = models.TextField(
+        blank=True,
+        help_text=(
+            "Optional: one implemented feature per line; each line becomes a "
+            "list item. Leave blank to hide the section."
+        ),
+    )
+    features_fa = models.TextField(blank=True)
+    challenges = models.TextField(
+        blank=True,
+        help_text=(
+            "Optional: real development challenges and how they were solved. "
+            "Leave blank to hide the section. A blank line starts a new paragraph."
+        ),
+    )
+    challenges_fa = models.TextField(blank=True)
+    status = models.CharField(
+        max_length=160,
+        blank=True,
+        help_text=(
+            "Optional: the verified outcome or current status, e.g. “Live” or "
+            "“In development”. Leave blank when it is not known."
+        ),
+    )
+    status_fa = models.CharField(max_length=160, blank=True)
+
     cover_image = models.ImageField(
         upload_to="projects/",
         blank=True,
@@ -706,11 +762,93 @@ class Project(PublishableModel, LocalizedContentMixin):
 
     @property
     def description_paragraphs(self) -> list[str]:
-        return [p.strip() for p in re.split(r"\n\s*\n", self.display_description) if p.strip()]
+        return _paragraphs(self.display_description)
+
+    @property
+    def display_problem(self) -> str:
+        return self.localized("problem")
+
+    @property
+    def problem_paragraphs(self) -> list[str]:
+        return _paragraphs(self.display_problem)
+
+    @property
+    def display_features(self) -> str:
+        return self.localized("features")
+
+    @property
+    def feature_lines(self) -> list[str]:
+        """One list item per non-empty line (leading bullets are ignored)."""
+        lines = []
+        for raw in self.display_features.splitlines():
+            text = raw.strip().lstrip("-•*").strip()
+            if text:
+                lines.append(text)
+        return lines
+
+    @property
+    def display_challenges(self) -> str:
+        return self.localized("challenges")
+
+    @property
+    def challenge_paragraphs(self) -> list[str]:
+        return _paragraphs(self.display_challenges)
+
+    @property
+    def display_status(self) -> str:
+        return self.localized("status")
 
     @property
     def initial(self) -> str:
         return (self.display_title or "?")[:1].upper()
+
+
+class ProjectImage(TimeStampedModel, LocalizedContentMixin):
+    """Optional gallery image for a project, with its own bilingual caption."""
+
+    project = models.ForeignKey(
+        Project, related_name="gallery_images", on_delete=models.CASCADE
+    )
+    image = models.ImageField(
+        upload_to="projects/gallery/",
+        validators=[
+            validate_image_extension,
+            validate_image_size,
+            validate_image_content,
+        ],
+    )
+    alt_text = models.CharField(
+        max_length=160,
+        blank=True,
+        help_text=(
+            "Describes the image for screen readers. Falls back to the caption, "
+            "then to the project title."
+        ),
+    )
+    alt_text_fa = models.CharField(max_length=160, blank=True)
+    caption = models.CharField(max_length=200, blank=True)
+    caption_fa = models.CharField(max_length=200, blank=True)
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "pk"]
+        verbose_name = "project image"
+        verbose_name_plural = "project images"
+
+    def __str__(self) -> str:
+        return self.display_caption or f"{self.project.title} — image {self.pk or 'new'}"
+
+    @property
+    def display_caption(self) -> str:
+        return self.localized("caption")
+
+    @property
+    def display_alt_text(self) -> str:
+        return (
+            self.localized("alt_text")
+            or self.display_caption
+            or self.project.display_title
+        )
 
 
 # ---------------------------------------------------------------------------

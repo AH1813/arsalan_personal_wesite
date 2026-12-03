@@ -31,6 +31,7 @@
 
   {% if featured_project %}
   <div class="featured-lead">
+    <p class="featured-label reveal">{% t "projects.featured_project" %}</p>
     {% include "partials/project_card.html" with project=featured_project index=1 %}
   </div>
   {% endif %}

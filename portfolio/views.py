@@ -41,7 +41,7 @@ def _published_projects():
     return (
         Project.objects.published()
         .select_related("category")
-        .prefetch_related("technologies")
+        .prefetch_related("technologies", "gallery_images")
         .order_by("-featured", "order", "-published_at")
     )
 
@@ -179,10 +179,14 @@ def project_detail(request, slug: str):
         else _published_projects().exclude(pk=project.pk)[:3]
     )
 
+    technologies = list(project.technologies.all())
     context = {
         "project": project,
         "related_projects": list(related),
-        "technologies": project.technologies.all(),
+        "technologies": technologies,
+        "gallery": list(project.gallery_images.all()),
+        # Joined once here so the JSON-LD block stays simple and escaped.
+        "tech_keywords": ", ".join(tech.display_name for tech in technologies),
     }
     return render(request, "portfolio/project_detail.html", context)
 

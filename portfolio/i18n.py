@@ -166,6 +166,13 @@ EN: dict[str, str] = {
     "projects.source_code": "Source code",
     "projects.no_projects": "No projects match your search",
     "projects.no_projects_body": "Try a different search term, or clear the filters to see everything.",
+    "projects.featured_project": "Featured project",
+    "projects.problem": "Problem & purpose",
+    "projects.features": "Main features",
+    "projects.challenges": "Challenges & solutions",
+    "projects.status": "Outcome & status",
+    "projects.gallery": "Gallery",
+    "projects.view_image": "View image {number} of {total}",
 
     # Blog ------------------------------------------------------------------
     "blog.eyebrow": "Journal",
@@ -407,6 +414,13 @@ FA: dict[str, str] = {
     "projects.source_code": "کد منبع",
     "projects.no_projects": "پروژه‌ای با این جست‌وجو پیدا نشد",
     "projects.no_projects_body": "عبارت دیگری را جست‌وجو کنید یا فیلترها را پاک کنید تا همه پروژه‌ها را ببینید.",
+    "projects.featured_project": "پروژه ویژه",
+    "projects.problem": "مسئله و هدف",
+    "projects.features": "ویژگی‌های اصلی",
+    "projects.challenges": "چالش‌ها و راه‌حل‌ها",
+    "projects.status": "نتیجه و وضعیت",
+    "projects.gallery": "گالری",
+    "projects.view_image": "مشاهده تصویر {number} از {total}",
 
     "blog.eyebrow": "دفتر نوشته‌ها",
     "blog.title": "یادداشت‌ها و ایده‌ها",

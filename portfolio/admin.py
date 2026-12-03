@@ -14,6 +14,7 @@ from .models import (
     Experience,
     Project,
     ProjectCategory,
+    ProjectImage,
     SiteSettings,
     Skill,
     SocialLink,
@@ -205,13 +206,45 @@ class TagAdmin(NamedTaxonomyAdmin):
 # ---------------------------------------------------------------------------
 # Projects
 # ---------------------------------------------------------------------------
+class ProjectImageInline(StyledAdminMixin, admin.TabularInline):
+    """Optional gallery for a project; every image becomes a case-study figure."""
+
+    model = ProjectImage
+    extra = 1
+    fields = (
+        "image",
+        "thumbnail",
+        "alt_text",
+        "alt_text_fa",
+        "caption",
+        "caption_fa",
+        "order",
+    )
+    readonly_fields = ("thumbnail",)
+    ordering = ("order", "pk")
+
+    @admin.display(description="preview")
+    def thumbnail(self, obj):
+        if not obj or not obj.pk or not obj.image:
+            return format_html('<span class="admin-muted">—</span>')
+        try:
+            url = obj.image.url
+        except ValueError:
+            return format_html('<span class="admin-muted">—</span>')
+        return format_html(
+            '<img src="{}" alt="" class="admin-thumb" loading="lazy">', url
+        )
+
+
 @admin.register(Project)
 class ProjectAdmin(StyledAdminMixin, ImagePreviewMixin, admin.ModelAdmin):
+    inlines = [ProjectImageInline]
     list_display = (
         "image_preview",
         "title",
         "category",
         "technology_list",
+        "image_count",
         "featured",
         "is_published",
         "published_at",
@@ -237,18 +270,37 @@ class ProjectAdmin(StyledAdminMixin, ImagePreviewMixin, admin.ModelAdmin):
                     "slug",
                     ("category", "featured"),
                     ("summary", "summary_fa"),
+                    "technologies",
                 )
             },
         ),
         (
-            "Case study",
+            "Case study (all optional)",
             {
                 "fields": (
-                    "cover_image",
-                    "image_preview",
                     ("description", "description_fa"),
-                    "technologies",
-                )
+                    ("problem", "problem_fa"),
+                    ("features", "features_fa"),
+                    ("challenges", "challenges_fa"),
+                    ("status", "status_fa"),
+                ),
+                "description": (
+                    "Every section is optional and only appears on the page when it "
+                    "has text. Leave a field empty instead of guessing: an empty "
+                    "Persian field falls back to the English text, and the page "
+                    "marks that block as English. Add one feature per line."
+                ),
+            },
+        ),
+        (
+            "Media",
+            {
+                "fields": ("cover_image", "image_preview"),
+                "description": (
+                    "The cover is shown at the top of the case study. Extra "
+                    "screenshots are added in the Project images gallery below; "
+                    "each one needs alt text (falls back to its caption)."
+                ),
             },
         ),
         ("Links", {"fields": (("live_url", "source_url"),)}),
@@ -262,10 +314,21 @@ class ProjectAdmin(StyledAdminMixin, ImagePreviewMixin, admin.ModelAdmin):
         ("Timestamps", {"classes": ("collapse",), "fields": ("created_at", "updated_at")}),
     )
 
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .annotate(gallery_total=Count("gallery_images"))
+        )
+
     @admin.display(description="technologies")
     def technology_list(self, obj):
         names = [tech.display_name for tech in obj.technologies.all()[:4]]
         return ", ".join(names) if names else "—"
+
+    @admin.display(description="gallery", ordering="gallery_total")
+    def image_count(self, obj):
+        return obj.gallery_total
 
     @admin.action(description="Publish selected projects")
     def make_published(self, request, queryset):

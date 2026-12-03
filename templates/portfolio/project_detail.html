@@ -2,12 +2,13 @@
 {% load portfolio_tags %}
 
 {% block title %}{{ project.display_title }} — {{ site.brand_name }}{% endblock %}
-{% block meta_description %}{{ project.display_summary }}{% endblock %}
+{% block meta_description %}{{ project.display_summary|truncatechars:160 }}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_title %}{{ project.display_title }} — {{ site.brand_name }}{% endblock %}
-{% block og_description %}{{ project.display_summary }}{% endblock %}
-{% block canonical %}{{ request.build_absolute_uri }}{% endblock %}
+{% block og_description %}{{ project.display_summary|truncatechars:200 }}{% endblock %}
 {% block twitter_card %}{% if project.cover_image %}summary_large_image{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_title %}{{ project.display_title }} — {{ site.brand_name }}{% endblock %}
+{% block twitter_description %}{{ project.display_summary|truncatechars:200 }}{% endblock %}
 {% block og_image %}{% if project.cover_image %}
 <meta property="og:image" content="{{ absolute_host }}{{ project.cover_image.url }}">
 <meta name="twitter:image" content="{{ absolute_host }}{{ project.cover_image.url }}">
@@ -15,21 +16,23 @@
 
 {% block structured_data %}
 <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"CreativeWork","name":"{{ project.display_title|escapejs }}","description":"{{ project.display_summary|escapejs }}","url":"{{ request.build_absolute_uri|escapejs }}","inLanguage":"{{ current_language }}"}
+  {"@context":"https://schema.org","@type":"CreativeWork","name":"{{ project.display_title|escapejs }}","description":"{{ project.display_summary|escapejs }}","url":"{{ canonical_url|escapejs }}","inLanguage":"{{ current_language }}","datePublished":"{{ project.published_at|date:'c' }}","dateModified":"{{ project.updated_at|date:'c' }}"{% if project.cover_image %},"image":"{{ absolute_host|escapejs }}{{ project.cover_image.url|escapejs }}"{% endif %}{% if tech_keywords %},"keywords":"{{ tech_keywords|escapejs }}"{% endif %}{% if project.source_url %},"codeRepository":"{{ project.source_url|escapejs }}"{% endif %}{% if project.live_url %},"sameAs":"{{ project.live_url|escapejs }}"{% endif %},"author":{"@type":"Person","name":"{{ site.display_full_name|escapejs }}"}}
 </script>
 {% endblock %}
 
 {% block content %}
-<article class="detail">
+<article class="detail case-study">
   <div class="section detail-head">
     <a class="back-link" href="{% url 'project_list' %}"><svg aria-hidden="true"><use href="#icon-arrow"></use></svg>{% t "projects.back" %}</a>
     <p class="eyebrow reveal">
       {% if project.category %}{{ project.category.display_name }}{% else %}{% t "projects.eyebrow" %}{% endif %}
       <span aria-hidden="true">·</span>
       <time datetime="{{ project.published_at|date:'c' }}">{{ project.published_at|ldate:"M Y" }}</time>
+      {% if project.featured %}<span class="chip chip-featured">{% t "projects.featured_project" %}</span>{% endif %}
     </p>
-    <h1 class="reveal">{{ project.display_title }}</h1>
-    <p class="lead reveal">{{ project.display_summary }}</p>
+    <h1 class="reveal" {% content_attributes project "title" %}>{{ project.display_title }}</h1>
+    <p class="lead reveal" {% content_attributes project "summary" %}>{{ project.display_summary }}</p>
+    {% if project.live_url or project.source_url %}
     <div class="detail-actions reveal">
       {% if project.live_url %}
       <a class="button button-gold" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">{% t "common.live_demo" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
@@ -38,18 +41,87 @@
       <a class="button button-outline" href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer">{% t "common.source_code" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
       {% endif %}
     </div>
+    {% endif %}
   </div>
 
   {% if project.cover_image %}
   <figure class="detail-cover">
     <img src="{{ project.cover_image.url }}" alt="{{ project.display_title }}" loading="eager" decoding="async">
   </figure>
+  {% else %}
+  {# No artwork uploaded yet: a quiet, monogrammed banner instead of a broken image. #}
+  <div class="detail-cover">
+    <div class="detail-placeholder">
+      <div class="media-placeholder" data-shade="1" aria-hidden="true">
+        <span class="media-letter">{{ project.initial }}</span>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if gallery %}
+  <section class="section detail-gallery" aria-labelledby="project-gallery-heading">
+    <h2 class="prose-heading" id="project-gallery-heading">{% t "projects.gallery" %}</h2>
+    <ul class="gallery-grid">
+      {% for image in gallery %}
+      <li>
+        <figure class="gallery-item">
+          <a class="gallery-link" href="{{ image.image.url }}" aria-label="{% t 'projects.view_image' number=forloop.counter|localize_number total=gallery|length|localize_number %}">
+            <img src="{{ image.image.url }}" alt="{{ image.display_alt_text }}" loading="lazy" decoding="async">
+          </a>
+          {% if image.display_caption %}<figcaption>{{ image.display_caption }}</figcaption>{% endif %}
+        </figure>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
   {% endif %}
 
   <div class="section detail-layout">
     <div class="prose">
-      <h2 class="prose-heading">{% t "projects.detail_overview" %}</h2>
-      {% for paragraph in project.description_paragraphs %}<p>{{ paragraph }}</p>{% empty %}<p class="muted-note">{% t "projects.placeholder_notice" %}</p>{% endfor %}
+      <section class="case-study-section" {% content_attributes project "description" %}>
+        <h2 class="prose-heading">{% t "projects.detail_overview" %}</h2>
+        {% for paragraph in project.description_paragraphs %}<p>{{ paragraph }}</p>{% empty %}<p class="muted-note">{% t "projects.placeholder_notice" %}</p>{% endfor %}
+      </section>
+
+      {% if project.display_problem %}
+      <section class="case-study-section" {% content_attributes project "problem" %}>
+        <h2 class="prose-heading">{% t "projects.problem" %}</h2>
+        {% for paragraph in project.problem_paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+      </section>
+      {% endif %}
+
+      {% if project.feature_lines %}
+      <section class="case-study-section" {% content_attributes project "features" %}>
+        <h2 class="prose-heading">{% t "projects.features" %}</h2>
+        <ul class="feature-list">
+          {% for feature in project.feature_lines %}<li>{{ feature }}</li>{% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      {% if technologies %}
+      <section class="case-study-section">
+        <h2 class="prose-heading">{% t "projects.technologies" %}</h2>
+        <div class="tag-row">
+          {% for tech in technologies %}<span class="chip chip-ghost">{{ tech.display_name }}</span>{% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if project.display_challenges %}
+      <section class="case-study-section" {% content_attributes project "challenges" %}>
+        <h2 class="prose-heading">{% t "projects.challenges" %}</h2>
+        {% for paragraph in project.challenge_paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+      </section>
+      {% endif %}
+
+      {% if project.display_status %}
+      <section class="case-study-section" {% content_attributes project "status" %}>
+        <h2 class="prose-heading">{% t "projects.status" %}</h2>
+        <p class="status-note">{{ project.display_status }}</p>
+      </section>
+      {% endif %}
     </div>
 
     <aside class="detail-aside reveal">
@@ -59,9 +131,6 @@
         <div><dt>{% t "common.category" %}</dt><dd><a href="{% url 'project_list' %}?category={{ project.category.slug|urlencode }}">{{ project.category.display_name }}</a></dd></div>
         {% endif %}
         <div><dt>{% t "blog.published_on" %}</dt><dd>{{ project.published_at|ldate:"M j, Y" }}</dd></div>
-        {% if technologies %}
-        <div><dt>{% t "common.technologies" %}</dt><dd class="tag-row">{% for tech in technologies %}<span class="chip chip-ghost">{{ tech.display_name }}</span>{% endfor %}</dd></div>
-        {% endif %}
       </dl>
       {% if project.live_url or project.source_url %}
       <div class="aside-links">

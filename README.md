@@ -19,13 +19,13 @@ of an empty gap.
 | Visual identity | Premium black & gold design system, Playfair Display + DM Sans + Vazirmatn, reveal animations, hover states |
 | Themes | Dark (default) and light, persisted in `localStorage`, applied before first paint (no flash) |
 | Languages | English at `/…`, Persian at `/fa/…` with full RTL, language-aware typography, persisted by URL |
-| Portfolio | Categories, technologies, cover images, live demo + source links, featured flag, publishing workflow, related projects |
+| Portfolio | Categories, technologies, cover images, image galleries, optional case-study sections (problem, features, challenges, status), live demo + source links, featured flag, publishing workflow, related projects |
 | Journal | Categories, tags, full-text search, filters, reading time, related articles, share links, previous/next |
 | Contact | Model-form validation, honeypot, signed timestamp, session rate limiting, success/error states, optional email notification |
 | Admin | Branded “ARSALAN Studio”, image previews, inline social links, filters, search, bulk publish/feature actions, read-only inbox |
 | SEO | Unique titles/descriptions, canonical URLs, hreflang alternates, Open Graph + Twitter cards, JSON-LD, XML sitemap, robots.txt |
 | Security | Env-based secret key, `DEBUG=False` by default, HTTPS redirect and secure cookies in production, opt-in HSTS, no implicit `X-Forwarded-Proto` trust, CSRF origins, strict Content-Security-Policy on the public site, Permissions-Policy, real image decoding on upload, no hardcoded secrets |
-| Quality | 291 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions, hashed static assets, manifest deployment validation and admin |
+| Quality | 315 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions, hashed static assets, manifest deployment validation and admin |
 
 ---
 
@@ -120,8 +120,15 @@ Everything is managed from `/admin/` — no code changes required.
 * Social preview image
 * Inline **social links** (platform, URL, order, visibility)
 
-**Projects** — title (EN/FA), slug, summary, case study, cover image, category,
+**Projects** — title (EN/FA), slug, summary, description, cover image, category,
 technologies, live demo URL, source URL, featured flag, publish date.
+
+The project form also has an optional case-study block: problem/purpose,
+main features (one per line), development challenges and current status, each
+with a Persian companion. Empty sections are hidden on the page instead of
+being filled with placeholder copy, so add only what is true. The **Gallery**
+inline below the form accepts any number of extra screenshots; each needs alt
+text (falling back to its caption, then the project title).
 
 **Articles** — title, slug, excerpt, body, cover image, category, tags, draft or
 published state, publish date.
@@ -136,7 +143,9 @@ mark-as-read.
 
 Each content field has an English field and a `_fa` companion. Persian pages use
 the `_fa` value when present and fall back to English when it is empty, so a
-half-translated site never shows blank text.
+half-translated site never shows blank text. When a case-study block falls back
+to English, the page marks that block with `lang="en" dir="ltr"` so English
+text is never presented as Persian; the rest of the page stays translated.
 
 ### Languages and URLs
 
@@ -169,7 +178,7 @@ portfolio/
   sitemaps.py           Bilingual XML sitemap
   views.py              Public views + error handlers
   templatetags/         {% t %}, language switch, query string helpers
-  tests/                291 tests
+  tests/                315 tests
   management/commands/  seed_demo, check_static_manifest
 templates/              base, partials, pages, error pages
 static/                 css/site.css, js/site.js, img/, css/admin.css
@@ -183,7 +192,7 @@ static/                 css/site.css, js/site.js, img/, css/admin.css
 python manage.py check          # system checks
 python manage.py makemigrations # no changes expected
 python manage.py migrate
-python manage.py test           # 291 tests
+python manage.py test           # 315 tests
 python manage.py check --deploy # production hardening review
 ```
 
@@ -272,7 +281,8 @@ settings (and in Projects / Articles / Timeline):
 1. Full name, professional title, short introduction and full biography
 2. Availability status, location, public email address (and phone, if wanted)
 3. Résumé PDF link
-4. Real projects with screenshots, demos and source links
+4. Real projects with screenshots, demos and source links, plus the optional
+   case-study fields (problem, features, challenges, status) and gallery images
 5. Work experience, education and achievements
 6. Social accounts (the footer and contact page hide the section until you add
    at least one link)

@@ -125,6 +125,12 @@ class AdminAccessTests(SiteTestCase):
                 "is_published": "on",
                 "published_at_0": "2024-01-01",
                 "published_at_1": "10:00:00",
+                # The gallery is an inline formset, so the admin POST carries
+                # its management form even when no image is added.
+                "gallery_images-TOTAL_FORMS": "0",
+                "gallery_images-INITIAL_FORMS": "0",
+                "gallery_images-MIN_NUM_FORMS": "0",
+                "gallery_images-MAX_NUM_FORMS": "1000",
             },
         )
         self.assertIn(response.status_code, (200, 302))

@@ -19,10 +19,13 @@
       <span class="card-arrow" aria-hidden="true"><svg><use href="#icon-arrow"></use></svg></span>
     </div>
     <p class="project-summary">{{ project.display_summary }}</p>
+    {% with techs=project.technologies.all %}
     <div class="project-tags">
       {% if project.category %}<span class="tag tag-category">{{ project.category.display_name }}</span>{% endif %}
-      {% for tech in project.technologies.all|slice:":4" %}<span class="tag tag-tech">{{ tech.display_name }}</span>{% endfor %}
+      {% for tech in techs|slice:":4" %}<span class="tag tag-tech">{{ tech.display_name }}</span>{% endfor %}
+      {% if techs|length > 4 %}<span class="tag tag-more">+{{ techs|length|add:"-4"|localize_number }}</span>{% endif %}
     </div>
+    {% endwith %}
     {% if project.live_url or project.source_url %}
     {# Independent links: the detail link above stretches over the card with a
        CSS overlay, so these actions are siblings rather than nested anchors. #}
