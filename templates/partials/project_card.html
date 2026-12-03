@@ -1,33 +1,35 @@
 {% load portfolio_tags %}
 <article class="project-card reveal">
-  <a class="card-link" href="{{ project.get_absolute_url }}" aria-label="{{ project.display_title }} — {% t 'projects.view_project' %}">
-    <div class="project-media" data-shade="{{ index|default:1 }}">
-      {% if project.cover_image %}
-        <img src="{{ project.cover_image.url }}" alt="{{ project.display_title }}" loading="lazy" decoding="async">
-      {% else %}
-        <div class="media-placeholder" aria-hidden="true">
-          <span class="media-index">{{ index|default:1|stringformat:"02d" }}</span>
-          <span class="media-letter">{{ project.initial }}</span>
-        </div>
-      {% endif %}
-      {% if project.featured %}<span class="badge badge-gold">{% t "common.featured" %}</span>{% endif %}
+  <div class="project-media" data-shade="{{ index|default:1 }}">
+    {% if project.cover_image %}
+      <img src="{{ project.cover_image.url }}" alt="{{ project.display_title }}" loading="lazy" decoding="async">
+    {% else %}
+      <div class="media-placeholder" aria-hidden="true">
+        <span class="media-index">{{ index|default:1|stringformat:"02d" }}</span>
+        <span class="media-letter">{{ project.initial }}</span>
+      </div>
+    {% endif %}
+    {% if project.featured %}<span class="badge badge-gold">{% t "common.featured" %}</span>{% endif %}
+  </div>
+  <div class="project-body">
+    <div class="project-heading">
+      <h3 class="project-title">
+        <a class="card-link" href="{{ project.get_absolute_url }}" aria-label="{{ project.display_title }} — {% t 'projects.view_project' %}">{{ project.display_title }}</a>
+      </h3>
+      <span class="card-arrow" aria-hidden="true"><svg><use href="#icon-arrow"></use></svg></span>
     </div>
-    <div class="project-body">
-      <div class="project-heading">
-        <h3 class="project-title">{{ project.display_title }}</h3>
-        <span class="card-arrow" aria-hidden="true"><svg><use href="#icon-arrow"></use></svg></span>
-      </div>
-      <p class="project-summary">{{ project.display_summary }}</p>
-      <div class="project-tags">
-        {% if project.category %}<span class="tag tag-category">{{ project.category.display_name }}</span>{% endif %}
-        {% for tech in project.technologies.all|slice:":4" %}<span class="tag tag-tech">{{ tech.display_name }}</span>{% endfor %}
-      </div>
-      {% if project.live_url or project.source_url %}
-      <div class="card-actions">
-        {% if project.live_url %}<a class="action-link" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">{% t "projects.live_demo" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>{% endif %}
-        {% if project.source_url %}<a class="action-link" href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer">{% t "projects.source_code" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>{% endif %}
-      </div>
-      {% endif %}
+    <p class="project-summary">{{ project.display_summary }}</p>
+    <div class="project-tags">
+      {% if project.category %}<span class="tag tag-category">{{ project.category.display_name }}</span>{% endif %}
+      {% for tech in project.technologies.all|slice:":4" %}<span class="tag tag-tech">{{ tech.display_name }}</span>{% endfor %}
     </div>
-  </a>
+    {% if project.live_url or project.source_url %}
+    {# Independent links: the detail link above stretches over the card with a
+       CSS overlay, so these actions are siblings rather than nested anchors. #}
+    <div class="card-actions">
+      {% if project.live_url %}<a class="action-link" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" aria-label="{% t 'projects.live_demo' %} — {{ project.display_title }}">{% t "projects.live_demo" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>{% endif %}
+      {% if project.source_url %}<a class="action-link" href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer" aria-label="{% t 'projects.source_code' %} — {{ project.display_title }}">{% t "projects.source_code" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
 </article>

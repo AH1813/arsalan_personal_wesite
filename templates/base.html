@@ -3,34 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-    /* Applied before first paint so the stored theme never flashes. */
-    (function () {
-      var root = document.documentElement;
-      var theme = "dark";
-      try {
-        var stored = window.localStorage.getItem("arsalan-theme");
-        if (stored === "light" || stored === "dark") {
-          theme = stored;
-        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
-          theme = "light";
-        }
-      } catch (e) { /* storage can be blocked */ }
-      root.setAttribute("data-theme", theme);
-      root.style.colorScheme = theme;
-      root.classList.add("js");
-      /* Safety net: if site.js never loads, reveal the content anyway. */
-      window.setTimeout(function () {
-        if (root.getAttribute("data-js-ready")) {
-          return;
-        }
-        var items = document.querySelectorAll(".reveal");
-        for (var i = 0; i < items.length; i++) {
-          items[i].classList.add("is-visible");
-        }
-      }, 1500);
-    })();
-  </script>
+  {# External, not inline: the site is served with a strict CSP (script-src 'self'). #}
+  <script src="{% static 'js/theme-init.js' %}"></script>
 
   <title>{% block title %}{{ site.brand_name }} — {% t "seo.home_title" %}{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{{ site.display_meta_description }}{% endblock %}">

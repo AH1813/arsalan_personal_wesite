@@ -24,8 +24,8 @@ of an empty gap.
 | Contact | Model-form validation, honeypot, signed timestamp, session rate limiting, success/error states, optional email notification |
 | Admin | Branded “ARSALAN Studio”, image previews, inline social links, filters, search, bulk publish/feature actions, read-only inbox |
 | SEO | Unique titles/descriptions, canonical URLs, hreflang alternates, Open Graph + Twitter cards, JSON-LD, XML sitemap, robots.txt |
-| Security | Env-based secret key, `DEBUG=False` by default, HTTPS redirect and secure cookies in production, opt-in HSTS, no implicit `X-Forwarded-Proto` trust, CSRF origins, upload validation, no hardcoded secrets |
-| Quality | 153 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data and admin |
+| Security | Env-based secret key, `DEBUG=False` by default, HTTPS redirect and secure cookies in production, opt-in HSTS, no implicit `X-Forwarded-Proto` trust, CSRF origins, strict Content-Security-Policy on the public site, Permissions-Policy, real image decoding on upload, no hardcoded secrets |
+| Quality | 232 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers and admin |
 
 ---
 
@@ -92,11 +92,13 @@ git-ignored). See [`.env.example`](.env.example) for the full list.
 | `CSRF_TRUSTED_ORIGINS` | – | Needed for HTTPS custom domains, e.g. `https://arsalan.com`. |
 | `TIME_ZONE` | `Europe/Berlin` | Server time zone. |
 | `CONTACT_NOTIFY_EMAIL` | – | Optional inbox for new contact messages. |
+| `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_TIMEOUT`, `DEFAULT_FROM_EMAIL` | Django SMTP defaults | Mail account used to deliver the contact notification. |
 | `DB_ENGINE`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | SQLite | Optional PostgreSQL configuration; install `requirements-postgres.txt` first. |
 | `SECURE_SSL_REDIRECT` | `True` when `DEBUG=False` | Redirects HTTP to HTTPS. |
 | `SECURE_HSTS_SECONDS` | `0` (off) | HSTS is **opt-in**: start with an hour and raise it once HTTPS is proven. |
 | `SECURE_HSTS_INCLUDE_SUBDOMAINS`, `SECURE_HSTS_PRELOAD` | `False` | Only enable when *every* subdomain is HTTPS-only. |
 | `USE_X_FORWARDED_PROTO` | `False` | Enable only behind a trusted reverse proxy that sets `X-Forwarded-Proto` itself. |
+| `CSP_ENABLED`, `CSP_REPORT_ONLY`, `CONTENT_SECURITY_POLICY`, `PERMISSIONS_POLICY` | on / off / strict policy | Content-Security-Policy and Permissions-Policy for the public site (Admin is excluded). |
 
 Without a `SECRET_KEY`, a random key is generated once into `.secret_key`
 (git-ignored) so local sessions survive restarts. `python manage.py check
@@ -167,7 +169,7 @@ portfolio/
   sitemaps.py           Bilingual XML sitemap
   views.py              Public views + error handlers
   templatetags/         {% t %}, language switch, query string helpers
-  tests/                92 tests
+  tests/                232 tests
   management/commands/  seed_demo
 templates/              base, partials, pages, error pages
 static/                 css/site.css, js/site.js, img/, css/admin.css
@@ -181,14 +183,15 @@ static/                 css/site.css, js/site.js, img/, css/admin.css
 python manage.py check          # system checks
 python manage.py makemigrations # no changes expected
 python manage.py migrate
-python manage.py test           # 153 tests
+python manage.py test           # 232 tests
 python manage.py check --deploy # production hardening review
 ```
 
 With `DEBUG=False`, `check --deploy` reports two intentional warnings:
 
 * `portfolio.W001` — no `CONTACT_NOTIFY_EMAIL` configured (messages are still
-  stored; the notification is optional).
+  stored; the notification is optional).  Set it together with the `EMAIL_*`
+  variables above to send notifications; failures are logged, never fatal.
 * `security.W004` — `SECURE_HSTS_SECONDS` is still `0`. HSTS is deliberately
   opt-in; enable it (starting small, e.g. `SECURE_HSTS_SECONDS=3600`) once the
   whole domain, including subdomains, is HTTPS-only. Preload stays off because

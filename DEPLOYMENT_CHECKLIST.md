@@ -9,7 +9,12 @@
 - [ ] Set `CSRF_TRUSTED_ORIGINS` to your HTTPS origins.
 - [ ] Configure `DB_*` variables if you use PostgreSQL instead of SQLite, and
       install its driver: `pip install -r requirements.txt -r requirements-postgres.txt`.
-- [ ] Set `CONTACT_NOTIFY_EMAIL` if you want email notifications for messages.
+- [ ] Set `CONTACT_NOTIFY_EMAIL` if you want email notifications for messages,
+      then configure the mail account: `EMAIL_HOST`, `EMAIL_PORT`,
+      `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` or
+      `EMAIL_USE_SSL` (never both), `EMAIL_TIMEOUT` and `DEFAULT_FROM_EMAIL`.
+      Without `CONTACT_NOTIFY_EMAIL` messages are still stored and nothing is
+      sent; a failing mail server is logged and never breaks the form.
 - [ ] Install dependencies: `pip install -r requirements.txt` (versions are
       pinned to the tested release).
 
@@ -43,7 +48,12 @@
 ## Verification
 
 - [ ] `python manage.py check --deploy` — no errors.
-- [ ] `python manage.py test` — all 153 tests pass.
+- [ ] The public pages send a `Content-Security-Policy` header and the admin
+      pages deliberately do not; check the browser console for violations.
+      To trial a new third-party asset safely, set `CSP_REPORT_ONLY=True` first.
+- [ ] `Permissions-Policy` is sent with `camera`, `microphone`, `geolocation`,
+      `payment` and `usb` disabled.
+- [ ] `python manage.py test` — all 232 tests pass.
 - [ ] `python manage.py makemigrations --check --dry-run` — no missing migrations.
 - [ ] Home, About, Projects, Journal, Contact load over HTTPS.
 - [ ] `/fa/` renders right-to-left and the switcher preserves the page.
@@ -51,6 +61,9 @@
 - [ ] Submit the contact form; the message appears in the admin inbox.
 - [ ] `/sitemap.xml` and `/robots.txt` return the production domain.
 - [ ] `/admin/` is reachable and only your account can sign in.
+- [ ] Consider a second factor for the admin login (e.g. django-otp or a proxy
+      in front of `/admin/`); it is not installed here because it changes the
+      login flow and needs your operational decision.
 - [ ] Check the 404 page by visiting a non-existent URL.
 
 ## Content

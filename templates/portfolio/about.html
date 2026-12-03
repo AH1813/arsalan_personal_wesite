@@ -146,9 +146,9 @@
     <div class="cta-actions">
       <a class="button button-gold" href="{% url 'contact' %}">{% t "home.contact_cta" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
       {% if social_links %}
-      <ul class="hero-social" style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0;list-style:none;padding:0;" aria-label="{% t 'footer.elsewhere' %}">
+      <ul class="hero-social" aria-label="{% t 'footer.elsewhere' %}">
         {% for link in social_links %}
-        <li style="display:inline;">
+        <li>
           <a href="{{ link.url }}"{% if not link.is_mail %} target="_blank" rel="noopener noreferrer"{% endif %} aria-label="{{ link.display_label }}">
             <svg aria-hidden="true"><use href="#icon-{{ link.platform }}"></use></svg>
           </a>

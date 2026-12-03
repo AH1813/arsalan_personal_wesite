@@ -103,6 +103,13 @@ class ProjectViewTests(SiteTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Only Project")
 
+    def test_empty_search_explains_the_search_not_publishing(self):
+        """A visitor who searched should not be told to publish a project."""
+        make_project(title="Only Project")
+        response = self.client.get(reverse("project_list"), {"q": "nothing-matches"})
+        self.assertContains(response, "No projects match your search")
+        self.assertNotContains(response, "Publish your first project")
+
     def test_search_matches_technology(self):
         project = make_project(title="Nameless")
         from portfolio.models import Technology
@@ -126,7 +133,10 @@ class ProjectViewTests(SiteTestCase):
         response = self.client.get(reverse("project_list"))
         self.assertEqual(response.context["featured_project"], featured)
         self.assertEqual(
-            response.content.decode().count('class="project-title">Featured Project<'), 1
+            response.content.decode().count(
+                f'href="{featured.get_absolute_url()}"'
+            ),
+            1,
         )
 
     def test_pagination_uses_persian_digits(self):

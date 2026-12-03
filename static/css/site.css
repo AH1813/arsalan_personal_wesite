@@ -12,7 +12,8 @@
   --text: #f3f0e9;
   --text-strong: #fffdf7;
   --muted: #a7a39a;
-  --faint: #777369;
+  /* 4.9:1 on the softest surface: small uppercase labels stay readable. */
+  --faint: #8d897e;
   --gold: #c9a96a;
   --gold-strong: #e6cf9c;
   --gold-deep: #8d7135;
@@ -43,7 +44,8 @@
   --text: #1b1812;
   --text-strong: #0c0a07;
   --muted: #5b564c;
-  --faint: #837c70;
+  /* 4.8:1 on the softest surface (WCAG AA for normal text). */
+  --faint: #6b655a;
   --gold: #8a6a25;
   --gold-strong: #6d5217;
   --gold-deep: #a4833a;
@@ -697,6 +699,32 @@ em {
   height: 100%;
 }
 
+/* Project cards use a stretched detail link instead of wrapping the whole card
+   in one <a>, so the “Live demo” / “Source code” actions can be real, separate
+   links (nested anchors are invalid HTML). The ::after overlay keeps the whole
+   card clickable and the actions sit above it. */
+.project-card {
+  position: relative;
+}
+
+.project-card .card-link {
+  display: inline;
+  height: auto;
+}
+
+.project-card .card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius);
+}
+
+.project-card:has(.card-link:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
 .project-media,
 .article-media {
   position: relative;
@@ -946,6 +974,8 @@ em {
 }
 
 .card-actions {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -3272,6 +3302,9 @@ textarea.field-input {
 }
 
 .hero-social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   margin: clamp(26px, 2.8vw, 36px) 0 0;
 }

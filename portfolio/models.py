@@ -29,7 +29,11 @@ from django.utils.translation import get_language
 
 from .i18n import current_language, translate
 from .langtools import localize_number
-from .validators import validate_image_extension, validate_image_size
+from .validators import (
+    validate_image_content,
+    validate_image_extension,
+    validate_image_size,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +288,11 @@ class SiteSettings(TimeStampedModel, LocalizedContentMixin):
         "social preview image",
         upload_to="site/",
         blank=True,
-        validators=[validate_image_extension, validate_image_size],
+        validators=[
+            validate_image_extension,
+            validate_image_size,
+            validate_image_content,
+        ],
         help_text="Optional 1200×630 image used for link previews.",
     )
 
@@ -644,7 +652,11 @@ class Project(PublishableModel, LocalizedContentMixin):
     cover_image = models.ImageField(
         upload_to="projects/",
         blank=True,
-        validators=[validate_image_extension, validate_image_size],
+        validators=[
+            validate_image_extension,
+            validate_image_size,
+            validate_image_content,
+        ],
     )
     category = models.ForeignKey(
         ProjectCategory,
@@ -717,7 +729,11 @@ class Article(PublishableModel, LocalizedContentMixin):
     cover_image = models.ImageField(
         upload_to="articles/",
         blank=True,
-        validators=[validate_image_extension, validate_image_size],
+        validators=[
+            validate_image_extension,
+            validate_image_size,
+            validate_image_content,
+        ],
     )
     category = models.ForeignKey(
         ArticleCategory,

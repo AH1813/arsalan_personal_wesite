@@ -164,8 +164,8 @@ EN: dict[str, str] = {
     "projects.technologies": "Technologies",
     "projects.live_demo": "Live demo",
     "projects.source_code": "Source code",
-    "projects.no_projects": "No projects yet",
-    "projects.no_projects_body": "Publish your first project in Django Admin and it will appear here.",
+    "projects.no_projects": "No projects match your search",
+    "projects.no_projects_body": "Try a different search term, or clear the filters to see everything.",
 
     # Blog ------------------------------------------------------------------
     "blog.eyebrow": "Journal",
@@ -405,8 +405,8 @@ FA: dict[str, str] = {
     "projects.technologies": "فناوری‌ها",
     "projects.live_demo": "نسخه زنده",
     "projects.source_code": "کد منبع",
-    "projects.no_projects": "هنوز پروژه‌ای نیست",
-    "projects.no_projects_body": "اولین پروژه را در پنل مدیریت منتشر کنید تا همین‌جا نمایش داده شود.",
+    "projects.no_projects": "پروژه‌ای با این جست‌وجو پیدا نشد",
+    "projects.no_projects_body": "عبارت دیگری را جست‌وجو کنید یا فیلترها را پاک کنید تا همه پروژه‌ها را ببینید.",
 
     "blog.eyebrow": "دفتر نوشته‌ها",
     "blog.title": "یادداشت‌ها و ایده‌ها",

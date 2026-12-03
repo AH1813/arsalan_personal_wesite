@@ -85,9 +85,15 @@ def home(request):
 # About
 # ---------------------------------------------------------------------------
 def about(request):
+    # One query for every skill, grouped in Python: the page used to run a
+    # separate query per category just to skip the empty ones.
+    grouped: dict[str, list[Skill]] = {}
+    for skill in Skill.objects.all():
+        grouped.setdefault(skill.category, []).append(skill)
+
     skills_by_category = []
     for code, _label in Skill.CATEGORY_CHOICES:
-        items = list(Skill.objects.filter(category=code))
+        items = grouped.get(code)
         if items:
             # The heading is translated at render time so the label follows the
             # active language instead of the model's English choice label.
@@ -313,7 +319,9 @@ def _notify_new_message(message_obj) -> None:
             ),
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[recipient],
-            fail_silently=True,
+            # Failures are caught below and logged: staying silent here would
+            # hide a broken mailbox forever while the site looks healthy.
+            fail_silently=False,
         )
     except Exception:  # pragma: no cover - notification must never 500
         logger.warning("Contact notification email could not be sent.", exc_info=True)

@@ -164,6 +164,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "portfolio.middleware.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -324,6 +325,25 @@ CONTACT_MAX_FORM_AGE = env_int("CONTACT_MAX_FORM_AGE", 6 * 60 * 60)
 
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "ARSALAN <no-reply@localhost>")
 
+# Outgoing mail for the optional contact notification.  Django's defaults are
+# kept, but every value can be configured from the environment so production
+# never needs a code change.  `fail_silently` is not used: a misconfigured
+# mailbox is logged instead of silently dropping notifications.
+EMAIL_BACKEND = env(
+    "EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend"
+)
+EMAIL_HOST = env("EMAIL_HOST", "localhost")
+EMAIL_PORT = env_int("EMAIL_PORT", 25)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", False)
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
+EMAIL_TIMEOUT = env_int("EMAIL_TIMEOUT", 10)
+if EMAIL_USE_TLS and EMAIL_USE_SSL:
+    raise ImproperlyConfigured(
+        "EMAIL_USE_TLS and EMAIL_USE_SSL cannot both be enabled."
+    )
+
 
 # ---------------------------------------------------------------------------
 # Security headers (always on)
@@ -337,6 +357,43 @@ X_FRAME_OPTIONS = "DENY"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
+
+# ---------------------------------------------------------------------------
+# Content Security Policy & Permissions Policy (opt-out, on by default)
+# ---------------------------------------------------------------------------
+# The public templates ship no inline JavaScript: the pre-paint theme bootstrap
+# lives in static/js/theme-init.js, so `script-src 'self'` is enough.  Styles
+# needs 'unsafe-inline' only for the data-driven proficiency bars
+# (`style="width: …%"`); no inline <style> blocks are used.  Google Fonts are
+# the only third-party origin.  Django Admin is excluded by
+# portfolio.middleware.SecurityHeadersMiddleware because its own templates use
+# inline scripts and styles.
+CONTENT_SECURITY_POLICY = env(
+    "CONTENT_SECURITY_POLICY",
+    "default-src 'self'; "
+    "base-uri 'self'; "
+    "object-src 'none'; "
+    "frame-ancestors 'none'; "
+    "form-action 'self'; "
+    "img-src 'self' data:; "
+    "font-src 'self' https://fonts.gstatic.com; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "script-src 'self'; "
+    "connect-src 'self'; "
+    "manifest-src 'self'; "
+    "worker-src 'self'",
+)
+CSP_ENABLED = env_bool("CSP_ENABLED", True)
+# Report-only first when a deployment adds a new third-party asset:
+#   CSP_REPORT_ONLY=True python manage.py runserver
+# Every violation is reported in the browser console; the page keeps working.
+CSP_REPORT_ONLY = env_bool("CSP_REPORT_ONLY", False)
+SECURITY_HEADERS_ENABLED = env_bool("SECURITY_HEADERS_ENABLED", True)
+
+PERMISSIONS_POLICY = env(
+    "PERMISSIONS_POLICY",
+    "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+)
 
 # ---------------------------------------------------------------------------
 # HTTPS hardening (opt-in)
