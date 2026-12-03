@@ -27,7 +27,9 @@ class ContentSecurityPolicyTests(SiteTestCase):
         policy = self.client.get(reverse("home")).headers["Content-Security-Policy"]
         self.assertNotIn("unsafe-eval", policy)
         self.assertNotIn("*", policy)
-        self.assertNotIn("script-src 'self' 'unsafe-inline'", policy)
+        # Neither scripts nor styles fall back to inline code or markup.
+        self.assertNotIn("'unsafe-inline'", policy)
+        self.assertIn("style-src 'self' https://fonts.googleapis.com", policy)
 
     def test_policy_is_sent_in_both_languages(self):
         for path in ("/", "/fa/"):

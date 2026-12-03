@@ -122,7 +122,7 @@
         <li>
           <span class="skill-name">{{ skill.display_name }}</span>
           {% if skill.proficiency %}
-          <span class="skill-bar" aria-hidden="true"><span style="width:{{ skill.proficiency }}%"></span></span>
+          <progress class="skill-bar" max="100" value="{{ skill.proficiency }}" aria-hidden="true"></progress>
           <span class="skill-value">{{ skill.proficiency|localize_number }}%</span>
           {% endif %}
         </li>

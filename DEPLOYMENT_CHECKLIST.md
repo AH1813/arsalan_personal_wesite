@@ -50,10 +50,12 @@
 - [ ] `python manage.py check --deploy` — no errors.
 - [ ] The public pages send a `Content-Security-Policy` header and the admin
       pages deliberately do not; check the browser console for violations.
+      The policy allows no inline scripts and no inline styles (`style-src` is
+      `'self'` plus Google Fonts); skill bars are `<progress>` elements.
       To trial a new third-party asset safely, set `CSP_REPORT_ONLY=True` first.
 - [ ] `Permissions-Policy` is sent with `camera`, `microphone`, `geolocation`,
       `payment` and `usb` disabled.
-- [ ] `python manage.py test` — all 232 tests pass.
+- [ ] `python manage.py test` — all 241 tests pass.
 - [ ] `python manage.py makemigrations --check --dry-run` — no missing migrations.
 - [ ] Home, About, Projects, Journal, Contact load over HTTPS.
 - [ ] `/fa/` renders right-to-left and the switcher preserves the page.

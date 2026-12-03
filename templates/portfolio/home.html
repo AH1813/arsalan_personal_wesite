@@ -117,7 +117,7 @@
     {% for skill in skills %}
     <li class="skill-chip reveal">
       <span class="skill-name">{{ skill.display_name }}</span>
-      {% if skill.proficiency %}<span class="skill-meter" aria-hidden="true"><span style="width:{{ skill.proficiency }}%"></span></span>{% endif %}
+      {% if skill.proficiency %}<progress class="skill-meter" max="100" value="{{ skill.proficiency }}" aria-hidden="true"></progress>{% endif %}
     </li>
     {% endfor %}
   </ul>

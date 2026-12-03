@@ -1056,18 +1056,39 @@ em {
   transform: translateY(-2px);
 }
 
+/* Proficiency bars are <progress> elements filled from their value/max
+   attributes, so no inline style is needed (strict style-src). */
+.skill-meter,
+.skill-bar {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: var(--line-soft);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
 .skill-meter {
   display: inline-block;
   width: 46px;
   height: 3px;
-  border-radius: 99px;
-  background: var(--line-soft);
-  overflow: hidden;
 }
 
-.skill-meter span {
-  display: block;
-  height: 100%;
+.skill-meter::-webkit-progress-bar,
+.skill-bar::-webkit-progress-bar {
+  border-radius: 99px;
+  background: var(--line-soft);
+}
+
+.skill-meter::-webkit-progress-value {
+  border-radius: 99px;
+  background: var(--gold);
+}
+
+.skill-meter::-moz-progress-bar {
   border-radius: 99px;
   background: var(--gold);
 }
@@ -2125,14 +2146,14 @@ em {
 .skill-bar {
   flex: 1;
   height: 4px;
-  border-radius: 99px;
-  background: var(--line-soft);
-  overflow: hidden;
 }
 
-.skill-bar span {
-  display: block;
-  height: 100%;
+.skill-bar::-webkit-progress-value {
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+}
+
+.skill-bar::-moz-progress-bar {
   border-radius: 99px;
   background: linear-gradient(90deg, var(--gold-deep), var(--gold));
 }

@@ -363,9 +363,10 @@ CSRF_COOKIE_SAMESITE = "Lax"
 # ---------------------------------------------------------------------------
 # The public templates ship no inline JavaScript: the pre-paint theme bootstrap
 # lives in static/js/theme-init.js, so `script-src 'self'` is enough.  Styles
-# needs 'unsafe-inline' only for the data-driven proficiency bars
-# (`style="width: …%"`); no inline <style> blocks are used.  Google Fonts are
-# the only third-party origin.  Django Admin is excluded by
+# are equally strict: public pages contain no <style> blocks and no `style`
+# attributes.  The data-driven proficiency bars are real <progress> elements
+# styled from static/css/site.css, so `style-src` needs no 'unsafe-inline'.
+# Google Fonts are the only third-party origin.  Django Admin is excluded by
 # portfolio.middleware.SecurityHeadersMiddleware because its own templates use
 # inline scripts and styles.
 CONTENT_SECURITY_POLICY = env(
@@ -377,7 +378,7 @@ CONTENT_SECURITY_POLICY = env(
     "form-action 'self'; "
     "img-src 'self' data:; "
     "font-src 'self' https://fonts.gstatic.com; "
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "style-src 'self' https://fonts.googleapis.com; "
     "script-src 'self'; "
     "connect-src 'self'; "
     "manifest-src 'self'; "
