@@ -212,7 +212,10 @@ def _entries(section: ResumeSection, styles, language: str) -> list:
         if entry.meta:
             block.append(Paragraph(_escaped(entry.meta, language), styles["entry_meta"]))
         for line in entry.lines:
-            block.append(Paragraph("• " + _escaped(line, language), styles["body"]))
+            # The bullet belongs to the shaped string: bidi then puts it at the
+            # start of a Persian line (visually the right edge). Appending it
+            # after shaping left it stranded at the left margin in RTL.
+            block.append(Paragraph(_escaped("• " + line, language), styles["body"]))
         block.append(Spacer(1, 3))
         flowables.append(KeepTogether(block))
     return flowables

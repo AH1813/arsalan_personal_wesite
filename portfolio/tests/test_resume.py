@@ -382,3 +382,103 @@ class ShapingUnitTests(SiteTestCase):
     def test_shaping_leaves_latin_untouched(self):
         with translation.override("fa"):
             self.assertEqual(shape_text("Django 5.2", "fa"), "Django 5.2")
+
+
+class MissingSiteSettingsTests(SiteTestCase):
+    """The résumé must survive a database whose settings row was never saved.
+
+    ``SiteSettings.load()`` falls back to an unsaved instance; querying its
+    ``social_links`` reverse manager used to raise
+    ValueError: "'SiteSettings' instance needs to have a primary key value…"
+    and turned /resume/ and /fa/resume/ into a 500.
+    """
+
+    def setUp(self):
+        super().setUp()
+        # The model protects its own delete(); the queryset bulk delete models a
+        # database that has never had the singleton row at all.
+        SiteSettings.objects.all().delete()
+        Skill.objects.create(name="Python", category="languages")
+        make_project(title="City Market", featured=True)
+
+    def test_settings_row_is_really_absent(self):
+        self.assertFalse(SiteSettings.objects.exists())
+        self.assertFalse(SiteSettings.load().pk)
+
+    def test_english_page_renders_without_settings(self):
+        response = self.client.get("/resume/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Python")
+        self.assertContains(response, "City Market")
+
+    def test_persian_page_renders_without_settings(self):
+        response = self.client.get("/fa/resume/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'dir="rtl"')
+
+    def test_pdf_downloads_without_settings(self):
+        for url in ("/resume/download/", "/fa/resume/download/"):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response["Content-Type"], "application/pdf")
+                self.assertTrue(response.content.startswith(b"%PDF"))
+
+    def test_no_contact_details_are_invented_without_settings(self):
+        for language in ("en", "fa"):
+            with self.subTest(language=language):
+                with translation.override(language):
+                    resume = build_resume(language)
+                    # Nothing that looks like a real address, phone number or
+                    # link is printed, and the model's default location and
+                    # availability strings are not passed off as entered data.
+                    self.assertEqual(resume.contact, ())
+                    self.assertEqual(resume.links, ())
+                    runs = " ".join(text_runs(build_story(resume)))
+                    self.assertNotIn("Remote \u00b7 worldwide", runs)
+                    self.assertNotIn("Open to new projects", runs)
+
+    def test_links_are_empty_when_the_settings_row_has_no_social_links(self):
+        site = configure_site()
+        self.assertEqual(site.social_links.count(), 0)
+        self.assertEqual(build_resume("en").links, ())
+
+
+class BulletDirectionTests(SiteTestCase):
+    """Bullets are part of the shaped string, so RTL puts them on the right."""
+
+    def setUp(self):
+        super().setUp()
+        configure_site()
+        self.project = make_project(
+            title="City Market",
+            title_fa="بازار شهر",
+            summary="A Django grocery storefront.",
+            summary_fa="یک فروشگاه مواد غذایی با جنگو.",
+            description="First paragraph.\n\nSecond paragraph.",
+            description_fa="پاراگراف نخست.\n\nپاراگراف دوم.",
+            featured=True,
+        )
+
+    def test_persian_entry_bullets_sit_at_the_right_edge(self):
+        runs = text_runs(build_story(build_resume("fa")))
+        # Lines that fall back to untranslated English stay LTR on purpose;
+        # only the Persian lines are expected to start at the right edge.
+        bullet_runs = [
+            run
+            for run in runs
+            if "\u2022" in run and any("\u0600" <= ch <= "\u06ff" for ch in run)
+        ]
+        self.assertTrue(bullet_runs, "the Persian PDF should draw bulleted lines")
+        for run in bullet_runs:
+            self.assertTrue(
+                run.rstrip().endswith("\u2022"),
+                f"bullet stranded on the left: {run!r}",
+            )
+
+    def test_english_entry_bullets_stay_on_the_left(self):
+        runs = text_runs(build_story(build_resume("en")))
+        bullet_runs = [run for run in runs if "\u2022" in run]
+        self.assertTrue(bullet_runs)
+        for run in bullet_runs:
+            self.assertTrue(run.startswith("\u2022"), run)

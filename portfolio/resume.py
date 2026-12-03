@@ -123,6 +123,12 @@ def _summary_paragraphs(site: SiteSettings) -> list[str]:
 
 
 def _contact(site: SiteSettings, language: str) -> list[ResumeContact]:
+    # An unsaved instance only carries the model's default strings, which are
+    # not details the owner entered. Printing "Remote · worldwide" on a CV
+    # because the settings row was never saved would be invented information,
+    # so an unconfigured site shows no contact block at all.
+    if not site.pk:
+        return []
     items: list[ResumeContact] = []
     if site.email:
         items.append(
@@ -156,6 +162,16 @@ def _contact(site: SiteSettings, language: str) -> list[ResumeContact]:
 
 
 def _links(site: SiteSettings) -> list[ResumeContact]:
+    # ``SiteSettings.load()`` intentionally returns an unsaved instance when the
+    # singleton row does not exist yet (a fresh database, or a deployment where
+    # the settings were never saved). An unsaved model instance has no primary
+    # key, so touching its reverse relation raises
+    # ValueError: "'SiteSettings' instance needs to have a primary key value
+    # before this relationship can be used."
+    # A CV with no links is the honest result until the row exists, so this is
+    # guarded rather than allowed to 500 the page and the PDF download.
+    if not site.pk:
+        return []
     return [
         ResumeContact(
             label=link.display_label,

@@ -11,10 +11,13 @@ gunicorn==27.0.1
 
 # Bilingual PDF résumé (A4, Persian shaping + bidi, embedded Vazirmatn font).
 # ReportLab writes the PDF; arabic-reshaper and python-bidi shape and reorder
-# Persian text. All three are pure Python/wheel installs: no system libraries.
+# Persian text. All three install from wheels: no system libraries, no compiler.
+# python-bidi 0.6.6 shipped as a source build that fails on newer CPython
+# (a Rust/maturin build was attempted locally). 0.6.12 ships wheels, including
+# for Python 3.14, and keeps the same get_display API this project uses.
 reportlab==4.4.4
 arabic-reshaper==3.0.0
-python-bidi==0.6.6
+python-bidi==0.6.12
 
 # PostgreSQL is optional: install requirements-postgres.txt as well when
 # DB_ENGINE is set to django.db.backends.postgresql.
