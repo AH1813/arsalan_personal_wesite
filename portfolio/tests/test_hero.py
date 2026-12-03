@@ -16,7 +16,7 @@ from django.test import SimpleTestCase, TestCase
 from PIL import Image
 
 from ..models import SiteSettings, SocialLink
-from ..templatetags.portfolio_tags import hero_artwork
+from ..templatetags.portfolio_tags import hero_artwork, hero_scene
 
 VOID_TAGS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
@@ -99,6 +99,24 @@ class HeroArtworkAssetTests(SimpleTestCase):
                 self.assertEqual(alpha.getpixel(corner), 0, f"opaque corner at {corner}")
 
 
+class HeroSceneAssetTests(SimpleTestCase):
+    """The homepage plate is the owner's supplied artwork file."""
+
+    def test_both_scene_formats_are_present_and_addressed(self):
+        scene = hero_scene()
+        self.assertTrue(finders.find("img/hero-scene.webp"))
+        self.assertTrue(finders.find("img/hero-scene.jpg"))
+        self.assertTrue(scene["webp"].endswith("hero-scene.webp"))
+        self.assertTrue(scene["jpg"].endswith("hero-scene.jpg"))
+
+    def test_scene_is_a_wide_opaque_plate(self):
+        """Full-bleed background artwork, not a cut-out card: the file is an
+        opaque 16:9 scene, so it can reach the section edges at every width."""
+        with Image.open(finders.find("img/hero-scene.jpg")) as image:
+            self.assertEqual(image.mode, "RGB")
+            self.assertAlmostEqual(image.width / image.height, 16 / 9, places=2)
+
+
 class HeroTests(TestCase):
     def setUp(self):
         self.site = SiteSettings.load()
@@ -123,19 +141,26 @@ class HeroTests(TestCase):
 
     def test_artwork_is_decorative_and_never_carries_copy(self):
         page = self.home()
-        portraits = page.find_all("img", "hero-portrait")
-        self.assertEqual(len(portraits), 1)
-        self.assertEqual(portraits[0]["attrs"].get("alt"), "")
-        self.assertEqual(portraits[0]["attrs"].get("width"), "1113")
-        self.assertEqual(portraits[0]["attrs"].get("height"), "1008")
+        plates = page.find_all("img", "hero-artwork")
+        self.assertEqual(len(plates), 1)
+        self.assertEqual(plates[0]["attrs"].get("alt"), "")
+        self.assertEqual(plates[0]["attrs"].get("width"), "1280")
+        self.assertEqual(plates[0]["attrs"].get("height"), "720")
         stages = page.find_all(cls="hero-stage")
         self.assertEqual(len(stages), 1)
         self.assertEqual(stages[0]["attrs"].get("aria-hidden"), "true")
         self.assertEqual(stages[0]["text"].strip(), "")
-        self.assertEqual(len(page.find_all(cls="hero-geometry")), 1)
-        self.assertEqual(len(page.find_all(cls="hero-band")), 1)
-        self.assertEqual(len(page.find_all(cls="hero-diamonds")), 1)
         self.assertEqual(len(page.find_all("h1")), 1)
+
+    def test_plate_precedes_the_copy_for_the_stacked_layout(self):
+        """Phones place the plate after the copy through CSS order, so the
+        plate has to be a sibling of the copy, not nested inside it."""
+        page = self.home()
+        stages = page.find_all(cls="hero-stage")
+        copies = page.find_all(cls="hero-copy")
+        self.assertEqual(len(stages), 1)
+        self.assertEqual(len(copies), 1)
+        self.assertNotIn(copies[0], stages[0]["children"])
 
     def test_webp_is_preferred_and_preloaded(self):
         page = self.home()
@@ -152,7 +177,7 @@ class HeroTests(TestCase):
         ]
         self.assertEqual(len(preloads), 1)
         self.assertEqual(preloads[0]["attrs"].get("type"), "image/webp")
-        self.assertTrue(preloads[0]["attrs"]["href"].endswith("hero-portrait.webp"))
+        self.assertTrue(preloads[0]["attrs"]["href"].endswith("hero-scene.webp"))
         self.assertEqual(preloads[0]["attrs"].get("fetchpriority"), "high")
 
     def test_hero_actions_point_at_real_pages(self):

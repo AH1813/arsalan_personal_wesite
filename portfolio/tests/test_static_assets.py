@@ -46,8 +46,9 @@ TEMPLATE_ASSETS = (
     "js/theme-init.js",
     "img/favicon.svg",
 )
-# Assets referenced from site.css (through a relative url()).
-CSS_ASSETS = ("img/hero-atmosphere.webp",)
+# site.css loads no bitmaps of its own: every image comes from a template tag,
+# so there is no unhashed relative url() for collectstatic to rewrite.
+CSS_ASSETS: tuple[str, ...] = ()
 
 
 def collect_static_into_temp_dir(testcase):
@@ -154,14 +155,13 @@ class HashedStaticFilesTests(SimpleTestCase):
         self.assertEqual(rendered, settings.STATIC_URL + self.paths["css/site.css"])
         self.assertRegex(rendered, HASHED_NAME.pattern)
 
-    def test_css_url_references_are_rewritten_to_hashed_images(self):
+    def test_css_has_no_relative_asset_urls(self):
+        """A relative url() in the stylesheet would ship an unhashed image path
+        and survive cache busting; images belong in template tags."""
         css = (Path(self.static_root) / self.paths["css/site.css"]).read_text(
             encoding="utf-8"
         )
-        for name in CSS_ASSETS:
-            with self.subTest(asset=name):
-                self.assertIn(self.paths[name], css)
-                self.assertNotIn(f'"../{name}"', css)
+        self.assertEqual(re.findall(r'url\("\.\./[^"]+"\)', css), [])
 
     def test_compressed_variants_are_collected(self):
         hashed_css = Path(self.static_root) / self.paths["css/site.css"]
@@ -210,7 +210,7 @@ class HashedStaticFilesServingTests(TestCase):
         self.assertEqual(response["Cache-Control"], IMMUTABLE)
 
     def test_hashed_javascript_and_images_are_immutable(self):
-        for name in ("js/site.js", "img/favicon.svg", "img/hero-atmosphere.webp"):
+        for name in ("js/site.js", "img/favicon.svg", "img/hero-scene.webp"):
             with self.subTest(asset=name):
                 response = self.client.get(self.static_url(name))
                 self.assertEqual(response.status_code, 200)

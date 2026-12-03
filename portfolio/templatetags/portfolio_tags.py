@@ -30,6 +30,22 @@ def hero_artwork() -> dict[str, str]:
     return {"webp": found.get("webp", ""), "png": found.get("png", "")}
 
 
+@register.simple_tag
+def hero_scene() -> dict[str, str]:
+    """``{"webp": url, "jpg": url}`` for the supplied hero artwork plate.
+
+    The owner's artwork: the charcoal architectural backdrop with the portrait
+    on the right and the gold ribbon through it. It is used as the homepage
+    hero's full-bleed plate, with every word of the hero as markup on top; the
+    file itself carries no interface text or icons.
+    """
+    found: dict[str, str] = {}
+    for name in ("img/hero-scene.webp", "img/hero-scene.jpg"):
+        if finders.find(name):
+            found[name.rsplit(".", 1)[1]] = static(name)
+    return {"webp": found.get("webp", ""), "jpg": found.get("jpg", "")}
+
+
 @register.simple_tag(takes_context=True)
 def t(context, key: str, **kwargs) -> str:
     """Translate an interface string for the active language.

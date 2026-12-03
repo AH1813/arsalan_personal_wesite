@@ -2,12 +2,27 @@
 {% load portfolio_tags %}
 
 {% block extra_head %}
-  {% hero_artwork as artwork %}{% if artwork.webp %}<link rel="preload" as="image" type="image/webp" href="{{ artwork.webp }}" fetchpriority="high">{% elif artwork.png %}<link rel="preload" as="image" href="{{ artwork.png }}" fetchpriority="high">{% endif %}
+  {% hero_scene as scene %}{% if scene.webp %}<link rel="preload" as="image" type="image/webp" href="{{ scene.webp }}" fetchpriority="high">{% elif scene.jpg %}<link rel="preload" as="image" href="{{ scene.jpg }}" fetchpriority="high">{% endif %}
 {% endblock %}
 
 {% block content %}
-{% hero_artwork as artwork %}
+{% hero_scene as scene %}
 <div class="hero-shell">
+  {% if scene.webp or scene.jpg %}
+  {% comment %}The owner's supplied artwork is the plate behind the copy: the
+  charcoal architectural backdrop, the portrait looking into the text and the
+  gold ribbon with its nested diamonds. It carries no words or icons; every
+  hero element below is live HTML, so the composition stays translatable,
+  selectable and responsive. The plate is mirrored for Persian so the face
+  keeps looking inward.{% endcomment %}
+  <div class="hero-stage" aria-hidden="true">
+    <picture>
+      {% if scene.webp %}<source srcset="{{ scene.webp }}" type="image/webp">{% endif %}
+      <img class="hero-artwork" src="{{ scene.jpg|default:scene.webp }}" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
+    </picture>
+  </div>
+  {% endif %}
+
   <section class="hero" aria-labelledby="hero-name">
     <div class="hero-inner">
       <div class="hero-copy">
@@ -38,26 +53,6 @@
         {% endif %}
       </div>
 
-      {% if artwork.webp or artwork.png %}
-      {% comment %}The composition of the reference: the owner's own portrait cut out
-      on a transparent plate, with the gold diagonal band, nested diamond outlines
-      and atmospheric lighting built as CSS layers behind it. Every piece of copy
-      above is real HTML, so it stays translatable, selectable and responsive.
-      Decorative only and never inside a framed card; the portrait alone is
-      mirrored for Persian so the face looks inward toward the copy.{% endcomment %}
-      <div class="hero-stage" aria-hidden="true">
-        <span class="hero-geometry">
-          <span class="hero-glow"></span>
-          <span class="hero-rule"></span>
-          <span class="hero-band"></span>
-          <span class="hero-diamonds"></span>
-        </span>
-        <picture>
-          {% if artwork.webp %}<source srcset="{{ artwork.webp }}" type="image/webp">{% endif %}
-          <img class="hero-portrait" src="{{ artwork.png|default:artwork.webp }}" alt="" width="1113" height="1008" fetchpriority="high" decoding="async">
-        </picture>
-      </div>
-      {% endif %}
     </div>
   </section>
 </div>

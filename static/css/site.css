@@ -3266,25 +3266,24 @@ textarea.field-input {
 
 /* --- stage ------------------------------------------------------------ */
 
+/* --- stage ------------------------------------------------------------ */
+/* The owner's supplied artwork is the hero plate: the charcoal architectural
+   backdrop, the portrait on the right looking into the copy, and the gold
+   ribbon with its nested diamonds running through it. It is background
+   artwork only — every word, link, icon and control above it stays live HTML
+   in the black & gold system, so nothing is baked into the picture. */
+
 .hero-shell {
   --geo-gold: 214, 174, 104;
   position: relative;
   overflow: clip;
   isolation: isolate;
   border-bottom: 1px solid var(--line-soft);
-  background:
-    radial-gradient(46% 54% at 84% 58%, rgba(214, 174, 104, 0.08), transparent 72%),
-    linear-gradient(98deg, rgba(5, 5, 6, 0.94) 0%, rgba(6, 6, 8, 0.74) 38%, rgba(7, 7, 9, 0.22) 68%, rgba(7, 7, 9, 0.04) 100%),
-    url("../img/hero-atmosphere.webp") 68% 52% / cover no-repeat,
-    #060608;
+  background: var(--bg);
 }
 
 [data-theme="light"] .hero-shell {
   --geo-gold: 150, 108, 38;
-  background:
-    radial-gradient(38% 46% at 86% 46%, rgba(198, 158, 88, 0.24), transparent 74%),
-    radial-gradient(60% 80% at 4% 0%, rgba(255, 255, 255, 0.9), transparent 66%),
-    linear-gradient(160deg, #fdfaf3 0%, #f8f1e3 48%, #eee2cc 100%);
 }
 
 .hero {
@@ -3304,215 +3303,99 @@ textarea.field-input {
   min-height: min(calc(100svh - var(--header-h)), 830px);
 }
 
-/* --- portrait and geometry -------------------------------------------- */
-/* The stage flips side with the writing direction and the portrait moves with
-   it; only the portrait is mirrored for Persian so the face always looks
-   inward. Its top edge is the hero edge, so there is no frame, card or
-   rectangle anywhere. */
+/* --- artwork plate ----------------------------------------------------- */
+/* Full-bleed like the reference: the plate reaches the section edges at every
+   width, so there is no card, frame or rounded container around the portrait. */
 
 .hero-stage {
   position: absolute;
-  inset-block: 0;
-  inset-inline-end: calc(-1 * var(--pad-inline));
-  z-index: 1;
-  width: min(66%, 1000px);
-  pointer-events: none;
-}
-
-.hero-geometry {
-  position: absolute;
   inset: 0;
   z-index: 0;
+  pointer-events: none;
   overflow: hidden;
 }
 
-/* The decoration is intentionally not mirrored: the band must rise from the
-   lower centre toward the upper right in both languages, and the diamond
-   cluster uses logical insets so it always sits between the copy and the
-   portrait. Mirroring the whole geometry flipped the band into a hard wedge
-   that read as a rectangular plate edge in Persian. */
-
-.hero-glow {
-  position: absolute;
-  inset: -12% -18% -12% -6%;
-  background:
-    radial-gradient(40% 42% at 64% 54%, rgba(var(--geo-gold), 0.16), transparent 74%),
-    radial-gradient(26% 30% at 80% 32%, rgba(var(--geo-gold), 0.09), transparent 78%);
-}
-
-.hero-band {
-  position: absolute;
-  inset-inline-start: -14%;
-  bottom: -4%;
-  width: 172%;
-  height: 26%;
-  transform: rotate(-29deg);
-  transform-origin: 0 100%;
-  background: linear-gradient(
-    180deg,
-    rgba(56, 39, 15, 0) 0%,
-    rgba(96, 68, 29, 0.42) 22%,
-    rgba(176, 134, 74, 0.78) 38%,
-    rgba(220, 180, 116, 0.9) 46%,
-    rgba(240, 206, 148, 0.98) 50%,
-    rgba(198, 152, 86, 0.86) 57%,
-    rgba(120, 86, 38, 0.5) 74%,
-    rgba(56, 39, 15, 0.12) 90%,
-    rgba(56, 39, 15, 0) 100%
-  );
-  filter: blur(0.6px);
-  box-shadow: 0 0 90px rgba(214, 174, 104, 0.12);
-}
-
-.hero-band::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: 47%;
-  height: 1px;
-  opacity: 0.85;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 236, 190, 0) 0%,
-    rgba(255, 231, 178, 0.5) 26%,
-    rgba(255, 244, 214, 0.92) 58%,
-    rgba(255, 231, 178, 0.32) 84%,
-    rgba(255, 231, 178, 0) 100%
-  );
-}
-
-.hero-diamonds {
-  position: absolute;
-  inset-inline-start: -6%;
-  top: 43%;
-  width: 44%;
-  aspect-ratio: 1;
-  transform: rotate(45deg);
-  border: 1px solid rgba(var(--geo-gold), 0.82);
-}
-
-.hero-diamonds::before,
-.hero-diamonds::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  border: 1px solid rgba(var(--geo-gold), 0.52);
-}
-
-.hero-diamonds::before {
-  width: 72%;
-  height: 72%;
-}
-
-/* Third, innermost outline: the reference's nested diamonds, still subtle
-   enough to stay behind the portrait. */
-.hero-diamonds::after {
-  width: 44%;
-  height: 44%;
-  border-color: rgba(var(--geo-gold), 0.34);
-}
-
-
-.hero-rule {
-  position: absolute;
-  inset-inline-start: -22%;
-  top: 17%;
-  width: 172%;
-  height: 1px;
-  transform: rotate(-31deg);
-  transform-origin: 0 50%;
-  background: linear-gradient(
-    90deg,
-    rgba(var(--geo-gold), 0) 0%,
-    rgba(var(--geo-gold), 0.5) 38%,
-    rgba(var(--geo-gold), 0.62) 62%,
-    rgba(var(--geo-gold), 0.14) 88%,
-    rgba(var(--geo-gold), 0) 100%
-  );
-}
-
-/* A second, shorter rule at a different angle: the reference's fine diagonal
-   construction lines, never enough to compete with the copy. */
-.hero-rule::after {
-  content: "";
-  position: absolute;
-  inset-inline-start: 26%;
-  top: 640%;
-  width: 58%;
-  height: 1px;
-  transform: rotate(19deg);
-  transform-origin: 0 50%;
-  background: linear-gradient(
-    90deg,
-    rgba(var(--geo-gold), 0) 0%,
-    rgba(var(--geo-gold), 0.34) 46%,
-    rgba(var(--geo-gold), 0.16) 82%,
-    rgba(var(--geo-gold), 0) 100%
-  );
-}
-
-.hero-portrait {
-  position: absolute;
-  bottom: -2%;
-  z-index: 2;
-  height: 114%;
-  inset-inline-end: -3%;
-  width: auto;
+.hero-artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
   max-width: none;
-  object-fit: contain;
-  object-position: bottom;
-  /* Close to the photograph as taken: a gentle grade, never a filter that
-     repaints the skin or the shirt. The soft bottom fade melts the cut edge
-     into the section so there is no visible plate. */
-  filter: brightness(0.96) contrast(1.03) saturate(0.99) drop-shadow(0 26px 58px rgba(0, 0, 0, 0.55));
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+  object-fit: cover;
+  object-position: 100% 50%;
 }
 
-/* The face must look inward in both languages. The photograph faces left, so
-   the Persian stage (portrait on the left) mirrors the portrait only; nothing
-   is stretched or cropped and the proportions stay identical. */
-[dir="rtl"] .hero-portrait {
+/* The plate is drawn with the portrait on the right, facing left into the
+   copy. Persian keeps the copy on the right, so the plate is mirrored once:
+   the face turns right and looks inward, and the ribbon and diamonds mirror
+   with it so the composition stays coherent instead of reading as a flipped
+   photograph on a different background. */
+[dir="rtl"] .hero-artwork {
   transform: scaleX(-1);
 }
 
-
-/* The light theme keeps the same full-bleed composition on cream: no card,
-   no frame. The band and outlines lose saturation, not shape. */
-[data-theme="light"] .hero-band {
-  background: linear-gradient(
-    180deg,
-    rgba(120, 88, 34, 0) 0%,
-    rgba(146, 108, 42, 0.24) 22%,
-    rgba(176, 134, 66, 0.44) 38%,
-    rgba(206, 166, 96, 0.6) 46%,
-    rgba(228, 190, 126, 0.68) 50%,
-    rgba(174, 132, 64, 0.5) 57%,
-    rgba(138, 100, 40, 0.3) 74%,
-    rgba(120, 88, 34, 0.1) 90%,
-    rgba(120, 88, 34, 0) 100%
-  );
+/* Legibility scrim: the reference's empty dark side is extended across the
+   copy column so type never sits on a tonal edge. No panel, no border. */
+.hero-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #040405 0%,
+      rgba(4, 4, 5, 0.94) 18%,
+      rgba(4, 4, 5, 0.72) 36%,
+      rgba(4, 4, 5, 0.24) 54%,
+      rgba(4, 4, 5, 0) 68%
+    ),
+    linear-gradient(180deg, rgba(4, 4, 5, 0.55) 0%, rgba(4, 4, 5, 0) 18%),
+    linear-gradient(
+      0deg,
+      var(--bg) 0%,
+      color-mix(in srgb, var(--bg) 72%, transparent) 5%,
+      transparent 18%
+    );
 }
 
-[data-theme="light"] .hero-band::after {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 250, 238, 0) 0%,
-    rgba(255, 246, 224, 0.5) 26%,
-    rgba(255, 252, 240, 0.95) 58%,
-    rgba(255, 246, 224, 0.35) 84%,
-    rgba(255, 246, 224, 0) 100%
-  );
+[dir="rtl"] .hero-stage::after {
+  background:
+    linear-gradient(
+      270deg,
+      #040405 0%,
+      rgba(4, 4, 5, 0.94) 18%,
+      rgba(4, 4, 5, 0.72) 36%,
+      rgba(4, 4, 5, 0.24) 54%,
+      rgba(4, 4, 5, 0) 68%
+    ),
+    linear-gradient(180deg, rgba(4, 4, 5, 0.55) 0%, rgba(4, 4, 5, 0) 18%),
+    linear-gradient(
+      0deg,
+      var(--bg) 0%,
+      color-mix(in srgb, var(--bg) 72%, transparent) 5%,
+      transparent 18%
+    );
 }
 
-[data-theme="light"] .hero-portrait {
-  filter: brightness(1.01) saturate(0.98) drop-shadow(0 28px 44px rgba(94, 68, 26, 0.22));
+/* The light theme keeps the same plate as a warm print: the photograph reads
+   as a duotone under an ivory veil, so the cream palette and the dark type
+   still belong together. */
+[data-theme="light"] .hero-artwork {
+  opacity: 0.52;
+  filter: sepia(0.32) saturate(0.9) contrast(0.94) brightness(1.1);
 }
 
-[data-theme="light"] .hero-diamonds {
-  border-color: rgba(var(--geo-gold), 0.72);
+[data-theme="light"] .hero-stage::after,
+[dir="rtl"][data-theme="light"] .hero-stage::after {
+  background:
+    linear-gradient(
+      90deg,
+      var(--bg) 0%,
+      color-mix(in srgb, var(--bg) 90%, transparent) 26%,
+      color-mix(in srgb, var(--bg) 50%, transparent) 50%,
+      color-mix(in srgb, var(--bg) 10%, transparent) 68%,
+      transparent 82%
+    ),
+    linear-gradient(0deg, var(--bg) 0%, transparent 16%);
 }
 
 /* --- copy ------------------------------------------------------------- */
@@ -3652,13 +3535,17 @@ textarea.field-input {
   .hero-name {
     font-size: clamp(3.2rem, 1.4rem + 6.4vw, 6.8rem);
   }
+
+  .hero-artwork {
+    object-position: 94% 50%;
+  }
 }
 
-/* Tablets keep the reference's split composition: copy beside a full-bleed
-   portrait, just smaller. */
+/* Tablets keep the reference's split composition: the copy beside the plate,
+   just smaller, with the portrait still fully inside the frame. */
 @media (min-width: 761px) and (max-width: 1100px) {
   .hero-copy {
-    width: min(100%, 46%);
+    width: min(100%, 47%);
   }
 
   .hero-name {
@@ -3669,24 +3556,50 @@ textarea.field-input {
     font-size: clamp(2.4rem, 1.2rem + 4.2vw, 3.9rem);
   }
 
-  .hero-stage {
-    width: 56%;
+  .hero-artwork {
+    object-position: 72% 46%;
   }
 
-  .hero-portrait {
-    height: 88%;
-    inset-inline-end: -2%;
+  .hero-stage::after,
+  [dir="rtl"] .hero-stage::after {
+    background:
+      linear-gradient(
+        90deg,
+        #040405 0%,
+        rgba(4, 4, 5, 0.94) 30%,
+        rgba(4, 4, 5, 0.66) 46%,
+        rgba(4, 4, 5, 0.12) 62%,
+        rgba(4, 4, 5, 0) 72%
+      ),
+      linear-gradient(0deg, var(--bg) 0%, transparent 14%);
   }
 
-  .hero-diamonds {
-    top: 48%;
-    width: 50%;
+  [dir="rtl"] .hero-stage::after {
+    background:
+      linear-gradient(
+        270deg,
+        #040405 0%,
+        rgba(4, 4, 5, 0.94) 30%,
+        rgba(4, 4, 5, 0.66) 46%,
+        rgba(4, 4, 5, 0.12) 62%,
+        rgba(4, 4, 5, 0) 72%
+      ),
+      linear-gradient(0deg, var(--bg) 0%, transparent 14%);
   }
 }
 
-/* Stacked phones and small tablets: copy first, the same composition under
-   it, still full-bleed and cropped by the section edges. */
+/* Stacked phones and small tablets: the copy first, then the same plate
+   full-bleed under it, cropped to the portrait and its gold ribbon. */
 @media (max-width: 760px) {
+  .hero-shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero {
+    order: 1;
+  }
+
   .hero-inner {
     display: block;
     min-height: 0;
@@ -3706,36 +3619,37 @@ textarea.field-input {
   .hero-stage {
     position: relative;
     inset: auto;
-    width: auto;
-    height: clamp(360px, 92vw, 540px);
-    margin: clamp(12px, 3vw, 22px) calc(-1 * var(--pad-inline)) 0;
+    order: 2;
+    height: clamp(300px, 78vw, 460px);
+    margin-top: clamp(14px, 4vw, 26px);
   }
 
-  .hero-portrait {
-    height: 96%;
-    bottom: 0;
-    inset-inline-end: -4%;
+  .hero-artwork {
+    object-position: 88% 42%;
+    /* The plate starts under the copy on phones, so its top edge is faded
+       into the page instead of cutting the ribbon off in a straight line. */
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 100%);
   }
 
-  .hero-glow {
-    inset: -8% -10% 0 -14%;
+  .hero-stage::after,
+  [dir="rtl"] .hero-stage::after {
+    background: linear-gradient(
+      0deg,
+      var(--bg) 0%,
+      color-mix(in srgb, var(--bg) 50%, transparent) 5%,
+      transparent 20%
+    );
   }
 
-  .hero-band {
-    inset-inline-start: -12%;
-    bottom: -10%;
-    width: 150%;
-    height: 30%;
+  [data-theme="light"] .hero-artwork {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 100%);
   }
 
-  .hero-diamonds {
-    inset-inline-start: -8%;
-    top: 34%;
-    width: 52%;
-  }
-
-  .hero-rule {
-    top: 22%;
+  [data-theme="light"] .hero-stage::after,
+  [dir="rtl"][data-theme="light"] .hero-stage::after {
+    background: linear-gradient(0deg, var(--bg) 0%, transparent 22%);
   }
 }
 
@@ -3758,12 +3672,12 @@ textarea.field-input {
   }
 
   .hero-stage {
-    height: clamp(330px, 96vw, 440px);
+    height: clamp(280px, 92vw, 400px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-portrait {
+  .hero-artwork {
     filter: none;
   }
 }
