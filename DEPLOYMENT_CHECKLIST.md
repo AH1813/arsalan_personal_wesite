@@ -32,7 +32,21 @@ asset is collected under a content-hashed name and `{% static %}` resolves it
 through `staticfiles/staticfiles.json`. Run the collection on **every** release
 (after copying the new code), never once per server.
 
+Release sequence: deploy the code → `collectstatic` → `check_static_manifest` →
+start/restart the app → verify the hashed asset URLs.
+
 - [ ] `python manage.py collectstatic --noinput`
+- [ ] `python manage.py check_static_manifest` — validates the release before it
+      serves traffic. It checks that `staticfiles.json` exists and is valid JSON
+      with version `1.1` and a paths hash; that every entry names a
+      content-hashed file inside `STATIC_ROOT` whose bytes still hash to that
+      name; that every local `url(...)`/`@import` in the collected CSS resolves
+      to a hashed manifest asset (an unrewritten reference fails the check); and
+      that `css/site.css`, `js/site.js`, `js/theme-init.js` and
+      `img/favicon.svg` are present. Traversal, absolute paths and symlinks that
+      leave `STATIC_ROOT` are refused. On failure it lists every problem and
+      exits non-zero. `--collect` runs `collectstatic` first;
+      `--static-root`/`--manifest` validate another collected release.
 - [ ] `staticfiles/staticfiles.json` exists and `staticfiles/` contains the
       hashed names, e.g. `css/site.<hash>.css`, `js/site.<hash>.js`,
       `img/favicon.<hash>.svg`, plus `.gz` siblings for CSS/JS/SVG.
@@ -75,7 +89,7 @@ through `staticfiles/staticfiles.json`. Run the collection on **every** release
       To trial a new third-party asset safely, set `CSP_REPORT_ONLY=True` first.
 - [ ] `Permissions-Policy` is sent with `camera`, `microphone`, `geolocation`,
       `payment` and `usb` disabled.
-- [ ] `python manage.py test` — all 265 tests pass.
+- [ ] `python manage.py test` — all 291 tests pass.
 - [ ] `python manage.py makemigrations --check --dry-run` — no missing migrations.
 - [ ] Home, About, Projects, Journal, Contact load over HTTPS.
 - [ ] `/fa/` renders right-to-left and the switcher preserves the page.

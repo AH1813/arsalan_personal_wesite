@@ -25,7 +25,7 @@ of an empty gap.
 | Admin | Branded “ARSALAN Studio”, image previews, inline social links, filters, search, bulk publish/feature actions, read-only inbox |
 | SEO | Unique titles/descriptions, canonical URLs, hreflang alternates, Open Graph + Twitter cards, JSON-LD, XML sitemap, robots.txt |
 | Security | Env-based secret key, `DEBUG=False` by default, HTTPS redirect and secure cookies in production, opt-in HSTS, no implicit `X-Forwarded-Proto` trust, CSRF origins, strict Content-Security-Policy on the public site, Permissions-Policy, real image decoding on upload, no hardcoded secrets |
-| Quality | 265 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions, hashed static assets and admin |
+| Quality | 291 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions, hashed static assets, manifest deployment validation and admin |
 
 ---
 
@@ -169,8 +169,8 @@ portfolio/
   sitemaps.py           Bilingual XML sitemap
   views.py              Public views + error handlers
   templatetags/         {% t %}, language switch, query string helpers
-  tests/                265 tests
-  management/commands/  seed_demo
+  tests/                291 tests
+  management/commands/  seed_demo, check_static_manifest
 templates/              base, partials, pages, error pages
 static/                 css/site.css, js/site.js, img/, css/admin.css
 ```
@@ -183,7 +183,7 @@ static/                 css/site.css, js/site.js, img/, css/admin.css
 python manage.py check          # system checks
 python manage.py makemigrations # no changes expected
 python manage.py migrate
-python manage.py test           # 265 tests
+python manage.py test           # 291 tests
 python manage.py check --deploy # production hardening review
 ```
 
@@ -211,6 +211,7 @@ export ALLOWED_HOSTS='arsalan.com,www.arsalan.com'
 export CSRF_TRUSTED_ORIGINS='https://arsalan.com,https://www.arsalan.com'
 python manage.py migrate
 python manage.py collectstatic --noinput
+python manage.py check_static_manifest
 python manage.py createsuperuser
 gunicorn config.wsgi:application --bind 0.0.0.0:8000
 ```
@@ -223,9 +224,21 @@ gunicorn config.wsgi:application --bind 0.0.0.0:8000
   and rewrites the `url(...)` references inside `site.css` to their hashed
   images. `{% static %}` resolves through the manifest, so templates never
   contain a hash.
-  * Run `python manage.py collectstatic --noinput` on **every** release and
-    **restart the app afterwards**: the manifest and WhiteNoise's file index
-    are read at startup.
+  * Release sequence: deploy the code → `python manage.py collectstatic
+    --noinput` → `python manage.py check_static_manifest` → start or restart
+    the app → verify the hashed asset URLs. The manifest and WhiteNoise's file
+    index are read at startup, so restart **after** `collectstatic`.
+  * `python manage.py check_static_manifest` validates the collected release
+    before it serves traffic and exits non-zero, listing every problem, when
+    the manifest is missing or not valid JSON, its `version`/`hash` are wrong,
+    an entry points at a missing file or outside `STATIC_ROOT` (traversal and
+    symlinks are refused), a file's bytes no longer hash to its name, a CSS
+    `url(...)`/`@import` was not rewritten to a hashed asset, or a critical
+    asset (`css/site.css`, `js/site.js`, `js/theme-init.js`,
+    `img/favicon.svg`) is absent. `--collect` runs `collectstatic` first;
+    `--static-root` and `--manifest` validate another collected release (the
+    manifest must stay inside `STATIC_ROOT`). It is a deployment command only:
+    development and the test-suite never need a manifest.
   * Hashed files get `Cache-Control: max-age=315360000, public, immutable`
     (ten years); every other static file — including the unhashed copies kept
     so a visitor with an older HTML page still loads its stylesheet — gets
