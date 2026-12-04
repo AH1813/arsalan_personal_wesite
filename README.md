@@ -25,7 +25,7 @@ of an empty gap.
 | Admin | Branded “ARSALAN Studio”, image previews, inline social links, filters, search, bulk publish/feature actions, read-only inbox |
 | SEO | Unique titles/descriptions, canonical URLs, hreflang alternates, Open Graph + Twitter cards, JSON-LD, XML sitemap, robots.txt |
 | Security | Env-based secret key, `DEBUG=False` by default, HTTPS redirect and secure cookies in production, opt-in HSTS, no implicit `X-Forwarded-Proto` trust, CSRF origins, strict Content-Security-Policy on the public site, Permissions-Policy, real image decoding on upload, no hardcoded secrets |
-| Quality | 315 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions, hashed static assets, manifest deployment validation and admin |
+| Quality | 358 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions, hashed static assets, manifest deployment validation and admin |
 
 ---
 
@@ -175,10 +175,13 @@ portfolio/
   i18n.py               English + Persian interface catalogue
   langtools.py          Language switch / hreflang helpers
   models.py             Content models (bilingual, publishing workflow)
+  resume.py             Bilingual résumé data (pages + PDF share it)
+  resume_pdf.py         A4 PDF rendering (ReportLab, Persian shaping)
+  fonts/                Vazirmatn TTFs embedded in the PDF (OFL)
   sitemaps.py           Bilingual XML sitemap
   views.py              Public views + error handlers
   templatetags/         {% t %}, language switch, query string helpers
-  tests/                315 tests
+  tests/                358 tests
   management/commands/  seed_demo, check_static_manifest
 templates/              base, partials, pages, error pages
 static/                 css/site.css, js/site.js, img/, css/admin.css
@@ -192,7 +195,7 @@ static/                 css/site.css, js/site.js, img/, css/admin.css
 python manage.py check          # system checks
 python manage.py makemigrations # no changes expected
 python manage.py migrate
-python manage.py test           # 315 tests
+python manage.py test           # 358 tests
 python manage.py check --deploy # production hardening review
 ```
 
@@ -291,6 +294,63 @@ settings (and in Projects / Articles / Timeline):
 
 ---
 
-## 10. License
+## 10. Git workflow
+
+`main` is the only long-lived branch, and it always contains every finished
+change. That means your laptop never needs to merge, rebase or resolve
+conflicts for normal updates — one command is enough.
+
+### Day to day: pull only
+
+```bash
+git pull
+```
+
+A fast-forward means you are up to date. If `git status` shows edits of your
+own, commit them first — uncommitted work is the one thing a pull refuses to
+overwrite.
+
+### If `git pull` is refused
+
+Each case is fixed without losing work:
+
+| Message | Meaning | Fix (no force push) |
+| --- | --- | --- |
+| `diverged` / `have divergent branches` | Your laptop has local commits | `git pull --rebase` — replays your commits on top of `origin/main` |
+| `You have unmerged paths` / `MERGE_HEAD exists` | An earlier merge was interrupted | `git merge --abort` then `git pull` |
+| `rebase in progress` | An earlier rebase was interrupted | `git rebase --abort` then `git pull` |
+
+Why this stays simple: the agent only ever **adds** commits on top of `main` and
+pushes with a fast-forward. History is never rewritten, so your local clone
+never has to reconcile a changed past.
+
+Never needed, never used: `git reset --hard`, `git push --force`, deleting
+`main` and re-cloning. If a file ever looks wrong after a pull, read
+`git log --oneline -5` and `git status` before doing anything else, and keep the
+output — it names the exact state.
+
+### Rules for every ARSALAN task
+
+1. Pull the latest `main` before making changes.
+2. Implement the work and test it (`python manage.py test`,
+   `manage.py check`, `makemigrations --check --dry-run`, and
+   `collectstatic` + `check_static_manifest` when static files changed).
+3. Review the diff (`git status`, `git diff`).
+4. Commit all intended changes.
+5. Push to `origin/main`.
+6. Verify the remote commit:
+   `git ls-remote origin refs/heads/main` must equal `git rev-parse HEAD`.
+7. Never leave finished work uncommitted or unpushed; never force-push.
+
+### What is never in the repository
+
+`.env`, `.secret_key`, `db.sqlite3`, `media/`, `staticfiles/`, `.venv/`,
+`.logs/`, `artifacts/` and `*.zip` are git-ignored (see [`.gitignore`](.gitignore)).
+Your local database, uploads and environment file are therefore untouched by
+`git pull`, and no secret or build output can be committed by accident.
+
+---
+
+## 11. License
 
 Personal project — content and identity belong to the site owner.

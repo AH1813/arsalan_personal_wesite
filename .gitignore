@@ -42,6 +42,17 @@ htmlcov/
 .vscode/
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Interrupted merges / patch leftovers (never commit these)
+*.orig
+*.rej
+*.bak
+*~
+
+# Tool version pins and swap files
+.python-version
+*.swp
 
 # Packaging
 *.zip
