@@ -136,6 +136,27 @@ class ContactForm(forms.ModelForm):
             raise forms.ValidationError(translate("form.too_fast", self.lang))
         return value
 
+    def mark_invalid_fields(self) -> None:
+        """Expose validation state to assistive technology.
+
+        Called once a bound form has failed validation: every invalid input is
+        marked ``aria-invalid`` and linked to its error message with
+        ``aria-describedby``, so a screen reader reads the reason with the
+        field instead of leaving the visitor with an unannounced red border.
+        The first invalid field also receives focus, which puts a keyboard
+        user exactly where the correction is needed.
+        """
+        first = True
+        for name in self.fields:
+            if not self.errors.get(name):
+                continue
+            attrs = self.fields[name].widget.attrs
+            attrs["aria-invalid"] = "true"
+            attrs["aria-describedby"] = f"{self[name].id_for_label}_error"
+            if first:
+                attrs["autofocus"] = "autofocus"
+                first = False
+
     def clean_message(self) -> str:
         return (self.cleaned_data.get("message") or "").strip()
 

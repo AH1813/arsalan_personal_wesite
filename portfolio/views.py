@@ -394,6 +394,9 @@ def contact(request):
             messages.success(request, t("contact.success"))
             return redirect("contact")
 
+        # The form is re-shown with the visitor's input: mark the fields that
+        # need fixing so the errors are announced and focus lands on the first.
+        form.mark_invalid_fields()
         messages.error(request, t("contact.error"))
 
     else:

@@ -21,7 +21,7 @@
     <p class="about-role reveal">{{ site.display_job_title }}</p>
     <p class="about-summary reveal">{{ site.display_hero_lead }}</p>
   </div>
-  <div class="about-portrait reveal" aria-hidden="true">
+  <div class="about-portrait reveal">
     {% if artwork.webp or artwork.png %}
     <picture>
       {% if artwork.webp %}<source srcset="{{ artwork.webp }}" type="image/webp">{% endif %}

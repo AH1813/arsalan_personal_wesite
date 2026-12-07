@@ -3057,6 +3057,12 @@ textarea.field-input {
     transform: none;
   }
 
+  /* The menu covers the page, so the page behind it must not scroll: without
+     this a wheel or swipe moves the article under the open menu. */
+  body.nav-open {
+    overflow: hidden;
+  }
+
   .nav-link {
     width: 100%;
     padding-block: 14px;
@@ -3380,8 +3386,10 @@ textarea.field-input {
    as a duotone under an ivory veil, so the cream palette and the dark type
    still belong together. */
 [data-theme="light"] .hero-artwork {
-  opacity: 0.52;
-  filter: sepia(0.32) saturate(0.9) contrast(0.94) brightness(1.1);
+  /* High enough to keep the portrait and the gold ribbon present in the light
+     theme; the ivory scrim below still guarantees the copy's contrast. */
+  opacity: 0.74;
+  filter: sepia(0.16) saturate(1) contrast(1.02) brightness(1.04);
 }
 
 [data-theme="light"] .hero-stage::after,
