@@ -9,7 +9,9 @@ is tuned.
 
 from __future__ import annotations
 
+import re
 from html.parser import HTMLParser
+from pathlib import Path
 
 from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase, TestCase
@@ -243,3 +245,53 @@ class HeroTests(TestCase):
         self.assertNotIn("Turning Ideas Into Reality", html)
         np = page.find_all("a", "nav-link")
         self.assertEqual(np[0]["attrs"]["href"], "/fa/")
+
+    def test_footer_omits_the_social_column_until_links_exist(self):
+        """An empty column used to print an admin instruction at visitors, so
+        it is left out entirely until there is something to show."""
+        page = self.home()
+        footer = page.find_all("footer", "site-footer")[0]
+        self.assertNotIn("has-social", (footer["attrs"].get("class") or "").split())
+        self.assertEqual(page.find_all(cls="social-list"), [])
+        self.assertEqual(page.find_all(cls="footer-empty"), [])
+
+    def test_footer_lists_configured_links_in_both_languages(self):
+        SocialLink.objects.create(
+            site=self.site,
+            platform="instagram",
+            url="https://instagram.example/owner",
+            order=1,
+        )
+        for url in ("/", "/fa/"):
+            with self.subTest(url=url):
+                html = self.client.get(url).content.decode()
+                self.assertIn('class="site-footer has-social"', html)
+                self.assertIn("https://instagram.example/owner", html)
+                self.assertIn("<span>Instagram</span>", html)
+
+
+class HeroLightVeilDirectionTests(SimpleTestCase):
+    """The Persian plate is mirrored, so the light veil mirrors with it.
+
+    One left-to-right veil covered the portrait and left the Persian copy on the
+    raw charcoal plate, which made Persian + light read as a washed-out hero
+    with dark type on dark artwork.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.css = Path(finders.find("css/site.css")).read_text(encoding="utf-8")
+
+    def veil(self, selector: str) -> str:
+        match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", self.css)
+        return match.group(1) if match else ""
+
+    def test_persian_light_veil_starts_at_the_copy_side(self):
+        body = self.veil('[dir="rtl"][data-theme="light"] .hero-stage::after')
+        self.assertIn("270deg", body, "Persian light veil is missing or unmirrored")
+        self.assertIn("var(--bg)", body)
+
+    def test_english_light_veil_keeps_its_direction(self):
+        body = self.veil('[data-theme="light"] .hero-stage::after')
+        self.assertIn("90deg", body)
+        self.assertIn("var(--bg)", body)

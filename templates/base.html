@@ -31,9 +31,10 @@
   <meta property="og:image" content="{{ absolute_host }}{{ site.og_image.url }}">
   <meta name="twitter:image" content="{{ absolute_host }}{{ site.og_image.url }}">
   {% else %}
-  {# Always advertise a preview image: the hero artwork is already part of the
-     brand, so a page shared before a custom OG image is uploaded still shows a
-     picture instead of a bare link. 1280x720 is a valid large summary card. #}
+  {% comment %}Always advertise a preview image: the hero artwork is already
+     part of the brand, so a page shared before a custom OG image is uploaded
+     still shows a picture instead of a bare link. 1280x720 is a valid large
+     summary card.{% endcomment %}
   <meta property="og:image" content="{{ absolute_host }}{% static 'img/hero-scene.jpg' %}">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="720">

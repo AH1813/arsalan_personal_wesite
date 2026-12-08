@@ -1320,6 +1320,12 @@ em {
   padding-bottom: clamp(30px, 4vw, 54px);
 }
 
+/* Until a social link exists the third column is not rendered at all, so the
+   remaining two tracks are rebalanced instead of leaving an empty slot. */
+.site-footer:not(.has-social) .footer-inner {
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.8fr);
+}
+
 .footer-tagline {
   margin: 16px 0 12px;
   max-width: 36ch;
@@ -1382,12 +1388,6 @@ em {
   width: 16px;
   height: 16px;
   color: var(--gold);
-}
-
-.footer-empty {
-  font-size: 12px;
-  color: var(--faint);
-  max-width: 26ch;
 }
 
 .footer-bottom {
@@ -3392,11 +3392,30 @@ textarea.field-input {
   filter: sepia(0.16) saturate(1) contrast(1.02) brightness(1.04);
 }
 
-[data-theme="light"] .hero-stage::after,
-[dir="rtl"][data-theme="light"] .hero-stage::after {
+[data-theme="light"] .hero-stage::after {
   background:
     linear-gradient(
       90deg,
+      var(--bg) 0%,
+      color-mix(in srgb, var(--bg) 90%, transparent) 26%,
+      color-mix(in srgb, var(--bg) 50%, transparent) 50%,
+      color-mix(in srgb, var(--bg) 10%, transparent) 68%,
+      transparent 82%
+    ),
+    linear-gradient(0deg, var(--bg) 0%, transparent 16%);
+}
+
+/* Persian mirrors the plate, so the ivory veil has to mirror with it: the
+   opaque end sits over the copy on the right and thins out towards the
+   portrait on the left. Sharing the English veil left the Persian copy on the
+   raw charcoal plate and washed the portrait out, which is what made Persian +
+   light read as a blank white hero with dark, unreadable type. The extra
+   specificity also beats the tablet RTL scrim, so one veil covers every width
+   above the stacked layout (which fades from the bottom instead). */
+[dir="rtl"][data-theme="light"] .hero-stage::after {
+  background:
+    linear-gradient(
+      270deg,
       var(--bg) 0%,
       color-mix(in srgb, var(--bg) 90%, transparent) 26%,
       color-mix(in srgb, var(--bg) 50%, transparent) 50%,

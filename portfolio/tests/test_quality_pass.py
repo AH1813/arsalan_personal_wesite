@@ -8,12 +8,16 @@ from assistive technology, and a social preview image on every page.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
+from django.conf import settings
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from ..models import SiteSettings
-from .factories import contact_payload
+from .factories import contact_payload, make_project
+
+TEMPLATES_DIR = Path(settings.BASE_DIR) / "templates"
 
 
 class ContactFormAccessibilityTests(TestCase):
@@ -86,3 +90,31 @@ class SocialPreviewTests(TestCase):
         for url in ("/about/", "/projects/", "/resume/", "/contact/", "/fa/"):
             html = self.client.get(url).content.decode()
             self.assertIn("img/hero-scene.jpg", html, url)
+
+
+class TemplateCommentTests(TestCase):
+    """Django only strips ``{# … #}`` written on a single line.
+
+    A wrapped comment was printed above the header — every word of it, on every
+    page. Both ends are guarded: no template may wrap a comment, and no page may
+    deliver comment syntax or the old note to the browser.
+    """
+
+    def test_no_template_comment_wraps_onto_a_second_line(self):
+        offenders = []
+        for path in sorted(TEMPLATES_DIR.rglob("*.html")):
+            for number, line in enumerate(
+                path.read_text(encoding="utf-8").splitlines(), 1
+            ):
+                opened = line.find("{#")
+                if opened != -1 and "#}" not in line[opened:]:
+                    offenders.append(f"{path.relative_to(TEMPLATES_DIR)}:{number}")
+        self.assertEqual(offenders, [])
+
+    def test_rendered_pages_carry_no_comment_syntax(self):
+        make_project(title="City Market", live_url="https://example.com/demo")
+        for url in ("/", "/fa/", "/projects/", "/fa/projects/"):
+            with self.subTest(url=url):
+                html = self.client.get(url).content.decode()
+                self.assertNotIn("{#", html)
+                self.assertNotIn("Always advertise a preview image", html)

@@ -27,8 +27,9 @@
     </div>
     {% endwith %}
     {% if project.live_url or project.source_url %}
-    {# Independent links: the detail link above stretches over the card with a
-       CSS overlay, so these actions are siblings rather than nested anchors. #}
+    {% comment %}Independent links: the detail link above stretches over the
+       card with a CSS overlay, so these actions are siblings rather than
+       nested anchors.{% endcomment %}
     <div class="card-actions">
       {% if project.live_url %}<a class="action-link" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" aria-label="{% t 'projects.live_demo' %} — {{ project.display_title }}">{% t "projects.live_demo" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>{% endif %}
       {% if project.source_url %}<a class="action-link" href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer" aria-label="{% t 'projects.source_code' %} — {{ project.display_title }}">{% t "projects.source_code" %}<svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>{% endif %}

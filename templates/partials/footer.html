@@ -1,5 +1,5 @@
 {% load portfolio_tags %}
-<footer class="site-footer">
+<footer class="site-footer{% if social_links %} has-social{% endif %}">
   <div class="footer-inner">
     <div class="footer-brand">
       <a class="brand" href="{% url 'home' %}" aria-label="{{ site.brand_name }} — {% t 'nav.home' %}">
@@ -18,9 +18,9 @@
       </ul>
     </nav>
 
+    {% if social_links %}
     <div class="footer-col">
       <h2 class="footer-heading">{% t "footer.elsewhere" %}</h2>
-      {% if social_links %}
       <ul class="social-list">
         {% for link in social_links %}
         <li>
@@ -31,10 +31,8 @@
         </li>
         {% endfor %}
       </ul>
-      {% else %}
-      <p class="footer-empty">{% t "common.placeholder_notice" %}</p>
-      {% endif %}
     </div>
+    {% endif %}
   </div>
 
   <div class="footer-bottom">
