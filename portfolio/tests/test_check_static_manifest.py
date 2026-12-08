@@ -213,7 +213,17 @@ class StaticManifestCommandTests(SimpleTestCase):
         target = outside / "secret.txt"
         target.write_text("not a static asset", encoding="utf-8")
         link = self.fixture.root / "img/link.0123456789ab.svg"
-        os.symlink(target, link)
+        try:
+            os.symlink(target, link)
+        except (OSError, NotImplementedError) as exc:
+            # Windows only allows symlinks with Developer Mode enabled or the
+            # SeCreateSymbolicLinkPrivilege (e.g. an elevated shell); elsewhere
+            # the filesystem may not support them at all.  The rejection itself
+            # is still covered wherever links can be created.
+            self.skipTest(
+                "cannot create a symbolic link on this system, so the escape "
+                f"it exercises cannot be simulated: {exc}"
+            )
         entries = dict(self.fixture.entries)
         entries["img/link.svg"] = "img/link.0123456789ab.svg"
         self.fixture.write_manifest(entries=entries)
