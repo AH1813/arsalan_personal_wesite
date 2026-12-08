@@ -25,7 +25,7 @@ of an empty gap.
 | Admin | Branded “ARSALAN Studio”, image previews, inline social links, filters, search, bulk publish/feature actions, read-only inbox |
 | SEO | Unique titles/descriptions, canonical URLs, hreflang alternates, Open Graph + Twitter cards, JSON-LD, XML sitemap, robots.txt |
 | Security | Env-based secret key, `DEBUG=False` by default, HTTPS redirect and secure cookies in production, opt-in HSTS, no implicit `X-Forwarded-Proto` trust, CSRF origins, strict Content-Security-Policy on the public site, Permissions-Policy, real image decoding on upload, no hardcoded secrets |
-| Quality | 371 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions, hashed static assets, manifest deployment validation and admin |
+| Quality | 381 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions, hashed static assets, manifest deployment validation and admin |
 
 ---
 
@@ -139,6 +139,29 @@ category, proficiency, ordering.
 **Contact messages** — read-only inbox, unread count in the list title, bulk
 mark-as-read.
 
+### Restoring your social profiles
+
+Social links are database rows, not code, so a brand-new database — a fresh
+checkout, or a deployment whose database has never been edited — starts with
+none and the hero/footer social rows stay hidden. Restore the four profiles
+this site owns with:
+
+```bash
+python manage.py sync_social_links --dry-run   # show what would change
+python manage.py sync_social_links             # create or repair them
+```
+
+The command is idempotent: it matches rows by platform on *Site settings*, so
+running it twice never adds a duplicate and a stale placeholder URL is
+repaired in place. Links for other platforms, and every other table, are left
+alone; extra duplicates for these four platforms are reported, and only
+removed with `--prune`. It stores Instagram, GitHub, Telegram and Facebook —
+LinkedIn and YouTube stay empty until you add them, because no URL for them is
+known.
+
+You can do the same by hand in **Website content → Site settings → Social
+links**, which is also where any additional profile belongs.
+
 ### Bilingual content
 
 Each content field has an English field and a `_fa` companion. Persian pages use
@@ -181,8 +204,8 @@ portfolio/
   sitemaps.py           Bilingual XML sitemap
   views.py              Public views + error handlers
   templatetags/         {% t %}, language switch, query string helpers
-  tests/                371 tests
-  management/commands/  seed_demo, check_static_manifest
+  tests/                381 tests
+  management/commands/  seed_demo, sync_social_links, check_static_manifest
 templates/              base, partials, pages, error pages
 static/                 css/site.css, js/site.js, img/, css/admin.css
 ```
@@ -195,7 +218,7 @@ static/                 css/site.css, js/site.js, img/, css/admin.css
 python manage.py check          # system checks
 python manage.py makemigrations # no changes expected
 python manage.py migrate
-python manage.py test           # 371 tests
+python manage.py test           # 381 tests
 python manage.py check --deploy # production hardening review
 ```
 
