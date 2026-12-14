@@ -1,8 +1,9 @@
 {% load portfolio_tags %}
+{% with cover=project.cover %}
 <article class="project-card reveal">
   <div class="project-media" data-shade="{{ index|default:1 }}">
-    {% if project.cover_image %}
-      <img src="{{ project.cover_image.url }}" alt="{{ project.display_title }}" loading="lazy" decoding="async">
+    {% if cover %}
+      <img src="{{ cover.url }}" alt="{{ cover.alt }}"{% if cover.width %} width="{{ cover.width }}" height="{{ cover.height }}"{% endif %} loading="lazy" decoding="async">
     {% else %}
       <div class="media-placeholder" aria-hidden="true">
         <span class="media-index">{{ index|default:1|stringformat:"02d" }}</span>
@@ -37,3 +38,4 @@
     {% endif %}
   </div>
 </article>
+{% endwith %}

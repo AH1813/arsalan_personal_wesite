@@ -6,18 +6,20 @@
 {% block og_type %}article{% endblock %}
 {% block og_title %}{{ project.display_title }} — {{ site.brand_name }}{% endblock %}
 {% block og_description %}{{ project.display_summary|truncatechars:200 }}{% endblock %}
-{% block twitter_card %}{% if project.cover_image %}summary_large_image{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_card %}{% with cover=project.cover %}{% if cover %}summary_large_image{% else %}{{ block.super }}{% endif %}{% endwith %}{% endblock %}
 {% block twitter_title %}{{ project.display_title }} — {{ site.brand_name }}{% endblock %}
 {% block twitter_description %}{{ project.display_summary|truncatechars:200 }}{% endblock %}
-{% block og_image %}{% if project.cover_image %}
-<meta property="og:image" content="{{ absolute_host }}{{ project.cover_image.url }}">
-<meta name="twitter:image" content="{{ absolute_host }}{{ project.cover_image.url }}">
-{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image %}{% with cover=project.cover %}{% if cover %}
+<meta property="og:image" content="{{ absolute_host }}{{ cover.url }}">
+<meta name="twitter:image" content="{{ absolute_host }}{{ cover.url }}">
+{% else %}{{ block.super }}{% endif %}{% endwith %}{% endblock %}
 
 {% block structured_data %}
+{% with cover=project.cover %}
 <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"CreativeWork","name":"{{ project.display_title|escapejs }}","description":"{{ project.display_summary|escapejs }}","url":"{{ canonical_url|escapejs }}","inLanguage":"{{ current_language }}","datePublished":"{{ project.published_at|date:'c' }}","dateModified":"{{ project.updated_at|date:'c' }}"{% if project.cover_image %},"image":"{{ absolute_host|escapejs }}{{ project.cover_image.url|escapejs }}"{% endif %}{% if tech_keywords %},"keywords":"{{ tech_keywords|escapejs }}"{% endif %}{% if project.source_url %},"codeRepository":"{{ project.source_url|escapejs }}"{% endif %}{% if project.live_url %},"sameAs":"{{ project.live_url|escapejs }}"{% endif %},"author":{"@type":"Person","name":"{{ site.display_full_name|escapejs }}"}}
+  {"@context":"https://schema.org","@type":"CreativeWork","name":"{{ project.display_title|escapejs }}","description":"{{ project.display_summary|escapejs }}","url":"{{ canonical_url|escapejs }}","inLanguage":"{{ current_language }}","datePublished":"{{ project.published_at|date:'c' }}","dateModified":"{{ project.updated_at|date:'c' }}"{% if cover %},"image":"{{ absolute_host|escapejs }}{{ cover.url|escapejs }}"{% endif %}{% if tech_keywords %},"keywords":"{{ tech_keywords|escapejs }}"{% endif %}{% if project.source_url %},"codeRepository":"{{ project.source_url|escapejs }}"{% endif %}{% if project.live_url %},"sameAs":"{{ project.live_url|escapejs }}"{% endif %},"author":{"@type":"Person","name":"{{ site.display_full_name|escapejs }}"}}
 </script>
+{% endwith %}
 {% endblock %}
 
 {% block content %}
@@ -44,9 +46,10 @@
     {% endif %}
   </div>
 
-  {% if project.cover_image %}
+  {% with cover=project.cover %}
+  {% if cover %}
   <figure class="detail-cover">
-    <img src="{{ project.cover_image.url }}" alt="{{ project.display_title }}" loading="eager" decoding="async">
+    <img src="{{ cover.url }}" alt="{{ cover.alt }}"{% if cover.width %} width="{{ cover.width }}" height="{{ cover.height }}"{% endif %} loading="eager" decoding="async">
   </figure>
   {% else %}
   {# No artwork uploaded yet: a quiet, monogrammed banner instead of a broken image. #}
@@ -58,6 +61,7 @@
     </div>
   </div>
   {% endif %}
+  {% endwith %}
 
   {% if gallery %}
   <section class="section detail-gallery" aria-labelledby="project-gallery-heading">

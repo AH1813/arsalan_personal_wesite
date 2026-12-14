@@ -21,6 +21,7 @@ from django.core.exceptions import FieldDoesNotExist
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import ProtectedError
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
@@ -29,6 +30,7 @@ from django.utils.translation import get_language
 
 from .i18n import current_language, translate
 from .langtools import localize_number
+from .project_art import COVER_SIZE, PROJECT_ART
 from .validators import (
     validate_image_content,
     validate_image_extension,
@@ -823,6 +825,31 @@ class Project(PublishableModel, LocalizedContentMixin):
     @property
     def initial(self) -> str:
         return (self.display_title or "?")[:1].upper()
+
+    @property
+    def cover(self) -> dict | None:
+        """Cover image for the cards and the detail hero, or ``None``.
+
+        An uploaded ``cover_image`` wins.  Otherwise the seeded projects use
+        the artwork that ships in ``static/img/projects/`` (see
+        ``portfolio.project_art``), so a fresh database shows real images
+        without a media upload.  ``width``/``height`` are known only for that
+        artwork; the CSS reserves the same space for uploads.
+        """
+        if self.cover_image:
+            return {"url": self.cover_image.url, "alt": self.display_title}
+
+        art = PROJECT_ART.get(self.slug)
+        if not art:
+            return None
+
+        alt = art["alt"] if current_language() == "en" else art["alt_fa"]
+        return {
+            "url": static(art["file"]),
+            "alt": alt,
+            "width": COVER_SIZE[0],
+            "height": COVER_SIZE[1],
+        }
 
 
 class ProjectImage(TimeStampedModel, LocalizedContentMixin):

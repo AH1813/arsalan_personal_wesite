@@ -1723,7 +1723,10 @@ em {
 
 .detail-cover img {
   width: 100%;
-  max-height: 620px;
+  /* The cover always ships at 16:9 and the box keeps that ratio, so the page
+     does not shift while the image loads. */
+  aspect-ratio: 16 / 9;
+  max-height: 720px;
   object-fit: cover;
   border-radius: var(--radius);
   border: 1px solid var(--line-soft);

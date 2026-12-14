@@ -26,6 +26,10 @@
 - [ ] Project case-study fields and gallery images are optional: add only real
       screenshots, alt text, problem/features/challenges and status; empty
       sections stay hidden on the public page.
+- [ ] The five seeded projects already have cover images in
+      `static/img/projects/` (collected with the other static files). Only the
+      ARSALAN cover is a real screenshot; the other four are illustrations and
+      their alt text says so. Upload a `cover_image` in `/admin/` to replace one.
 - [ ] Fill the résumé content: `python manage.py seed_resume` (idempotent; it
       never replaces text you already wrote). It creates the owner profile, the
       two education records, the certificate, the skills, the spoken languages
