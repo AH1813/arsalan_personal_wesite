@@ -93,6 +93,8 @@ git-ignored). See [`.env.example`](.env.example) for the full list.
 | `TIME_ZONE` | `Europe/Berlin` | Server time zone. |
 | `CONTACT_NOTIFY_EMAIL` | – | Optional inbox for new contact messages. |
 | `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_TIMEOUT`, `DEFAULT_FROM_EMAIL` | Django SMTP defaults | Mail account used to deliver the contact notification. |
+| `CONTACT_RATE_LIMIT`, `CONTACT_RATE_WINDOW`, `CONTACT_MIN_FILL_SECONDS`, `CONTACT_MAX_FORM_AGE` | 3 / 600 / 2 / 21600 | Contact form rate limit, its window in seconds, the minimum fill time and how long a rendered form stays valid. |
+| `SECURITY_HEADERS_ENABLED`, `WHITENOISE_MAX_AGE` | on / 60 when `DEBUG=False` | Switch the CSP and Permissions-Policy headers off (diagnosis only) and set the lifetime of non-hashed static files. |
 | `DB_ENGINE`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | SQLite | Optional PostgreSQL configuration; install `requirements-postgres.txt` first. |
 | `SECURE_SSL_REDIRECT` | `True` when `DEBUG=False` | Redirects HTTP to HTTPS. |
 | `SECURE_HSTS_SECONDS` | `0` (off) | HSTS is **opt-in**: start with an hour and raise it once HTTPS is proven. |
@@ -204,7 +206,7 @@ portfolio/
   sitemaps.py           Bilingual XML sitemap
   views.py              Public views + error handlers
   templatetags/         {% t %}, language switch, query string helpers
-  tests/                383 tests
+  tests/                390 tests
   management/commands/  seed_demo, sync_social_links, check_static_manifest
 templates/              base, partials, pages, error pages
 static/                 css/site.css, js/site.js, img/, css/admin.css
@@ -218,15 +220,20 @@ static/                 css/site.css, js/site.js, img/, css/admin.css
 python manage.py check          # system checks
 python manage.py makemigrations # no changes expected
 python manage.py migrate
-python manage.py test           # 383 tests
+python manage.py test           # 390 tests
 python manage.py check --deploy # production hardening review
 ```
 
-With `DEBUG=False`, `check --deploy` reports two intentional warnings:
+With `DEBUG=False`, `check --deploy` reports these warnings, and no errors:
 
 * `portfolio.W001` — no `CONTACT_NOTIFY_EMAIL` configured (messages are still
   stored; the notification is optional).  Set it together with the `EMAIL_*`
   variables above to send notifications; failures are logged, never fatal.
+* `portfolio.W002` — `ALLOWED_HOSTS` still contains local hostnames only, so
+  real visitors would get `400 Bad Request`. Set it to the public hostname(s).
+* `portfolio.W003` — `CONTACT_NOTIFY_EMAIL` is set but `DEFAULT_FROM_EMAIL` is
+  still a placeholder (`no-reply@localhost`, `example.com`). Most mail servers
+  reject such a sender, so set a real address.
 * `security.W004` — `SECURE_HSTS_SECONDS` is still `0`. HSTS is deliberately
   opt-in; enable it (starting small, e.g. `SECURE_HSTS_SECONDS=3600`) once the
   whole domain, including subdomains, is HTTPS-only. Preload stays off because
@@ -235,6 +242,28 @@ With `DEBUG=False`, `check --deploy` reports two intentional warnings:
 ---
 
 ## 8. Deployment
+
+No hosting provider is configured or required. These steps work on any Linux
+host that can run Python: a virtual machine, a VPS, or a platform that lets you
+set environment variables and run a start command.
+
+**Provider-independent go-live checklist**
+
+1. Copy the code, create a virtual environment and run
+   `pip install -r requirements.txt` (add `-r requirements-postgres.txt` when you
+   use PostgreSQL).
+2. Set the variables from [`.env.example`](.env.example): `SECRET_KEY`,
+   `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, and `DB_*` when you do
+   not use SQLite.
+3. `python manage.py migrate` — creates or updates the schema. It never drops
+   content, and it is safe to run on every release.
+4. `python manage.py collectstatic --noinput`, then
+   `python manage.py check_static_manifest`.
+5. `python manage.py check --deploy` — no errors.
+6. Start gunicorn (see below) behind a reverse proxy that terminates HTTPS.
+7. `python manage.py createsuperuser`, then add your content in `/admin/`.
+8. Back up the database (`db.sqlite3`, or `pg_dump` for PostgreSQL) and `media/`
+   on a schedule. `git pull` never restores them.
 
 ```bash
 # on the server
@@ -286,7 +315,14 @@ gunicorn config.wsgi:application --bind 0.0.0.0:8000
   * With `DEBUG=True` (and under `manage.py test`) plain static storage is used,
     so development needs no manifest and `runserver` serves `static/` directly.
 * Uploaded images live in `media/` — point your reverse proxy (nginx, Caddy) at
-  that directory, and keep it on persistent storage.
+  that directory, and keep it on persistent storage. Django does not serve
+  `MEDIA_URL` when `DEBUG=False`, so a proxy that does not serve `media/`
+  returns 404 for every uploaded image. Uploads are never deleted by a deploy,
+  but they are also never in Git: back the folder up.
+* Contact notifications need a real mail account (`CONTACT_NOTIFY_EMAIL` plus
+  `EMAIL_*` and a non-placeholder `DEFAULT_FROM_EMAIL`). Until you set one, no
+  email is delivered — the form still works and every message is stored in the
+  admin inbox. A failing mail server is logged, never shown to the visitor.
 * Terminate TLS at the proxy and forward `X-Forwarded-Proto: https`; set
   `USE_X_FORWARDED_PROTO=True` so Django trusts that header. It is off by
   default, because trusting a client-supplied header lets anyone claim their

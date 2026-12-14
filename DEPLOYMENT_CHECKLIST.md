@@ -67,6 +67,12 @@ start/restart the app → verify the hashed asset URLs.
       '…'`, `collectstatic` did not run (or ran against a different
       `STATIC_ROOT`). Do not work around it by disabling the manifest.
 - [ ] Make sure `media/` is on persistent storage and served by your web server.
+- [ ] Back up `media/` and the database before every release. Uploaded images
+      and content live only there; `git pull` never restores them.
+- [ ] `python manage.py check` reports no `portfolio.W002` (localhost-only
+      `ALLOWED_HOSTS` with `DEBUG=False`) and no `portfolio.W003`
+      (`CONTACT_NOTIFY_EMAIL` set but `DEFAULT_FROM_EMAIL` still a placeholder),
+      and no `portfolio.E001` (`SECRET_KEY` not set in the environment).
 
 ## Server
 
@@ -85,6 +91,10 @@ start/restart the app → verify the hashed asset URLs.
 ## Verification
 
 - [ ] `python manage.py check --deploy` — no errors.
+- [ ] Contact notifications reach the inbox. Until a real mail account is set
+      (`CONTACT_NOTIFY_EMAIL` plus `EMAIL_*` and `DEFAULT_FROM_EMAIL`), messages
+      are stored in the admin inbox and no email is sent. This is expected and
+      never breaks the form.
 - [ ] The public pages send a `Content-Security-Policy` header and the admin
       pages deliberately do not; check the browser console for violations.
       The policy allows no inline scripts and no inline styles (`style-src` is
@@ -92,7 +102,7 @@ start/restart the app → verify the hashed asset URLs.
       To trial a new third-party asset safely, set `CSP_REPORT_ONLY=True` first.
 - [ ] `Permissions-Policy` is sent with `camera`, `microphone`, `geolocation`,
       `payment` and `usb` disabled.
-- [ ] `python manage.py test` — all 365 tests pass.
+- [ ] `python manage.py test` — all 390 tests pass.
 - [ ] `python manage.py makemigrations --check --dry-run` — no missing migrations.
 - [ ] Home, About, Projects, Journal, Contact load over HTTPS.
 - [ ] `/fa/` renders right-to-left and the switcher preserves the page.
