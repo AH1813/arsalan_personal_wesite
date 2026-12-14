@@ -443,7 +443,14 @@ class ArticleAdmin(StyledAdminMixin, ImagePreviewMixin, admin.ModelAdmin):
 # ---------------------------------------------------------------------------
 @admin.register(Skill)
 class SkillAdmin(StyledAdminMixin, admin.ModelAdmin):
-    list_display = ("name", "name_fa", "category", "proficiency_bar", "is_featured", "order")
+    list_display = (
+        "name",
+        "name_fa",
+        "category",
+        "proficiency_bar",
+        "is_featured",
+        "order",
+    )
     list_editable = ("category", "is_featured", "order")
     list_filter = ("category", "is_featured")
     search_fields = ("name", "name_fa")

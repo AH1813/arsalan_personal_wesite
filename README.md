@@ -77,6 +77,24 @@ python manage.py seed_demo
 This creates **sample** projects, articles and skills — clearly labelled as demo
 content. Replace or delete them in Django Admin before publishing.
 
+### Your real résumé content
+
+The résumé page and both PDFs are built from the database, so an empty database
+means an empty CV. Fill it with the verified facts (name, headline, contact
+details, biography, two education records, the certificate, skills, spoken
+languages and five projects):
+
+```bash
+python manage.py seed_resume --dry-run   # report what would change
+python manage.py seed_resume             # write it
+```
+
+The command is idempotent. It writes a field only while that field still holds
+the shipped default, so text you already wrote is never replaced, and a second
+run adds nothing. Nothing is invented: there is no employer, no graduation
+year, no unconfirmed repository link, and the chatbot project says it is still
+in development.
+
 ---
 
 ## 4. Environment variables
@@ -164,6 +182,32 @@ known.
 You can do the same by hand in **Website content → Site settings → Social
 links**, which is also where any additional profile belongs.
 
+### The résumé page and its PDFs
+
+`/resume/` and `/fa/resume/` show the CV, and each page has a **Download PDF**
+button (`/resume/download/`, `/fa/resume/download/`). The PDF is generated on
+every request from the live database, in A4, with the bundled Vazirmatn font
+that carries correct Persian letter joining. Nothing is written to disk, so an
+edit in Admin is in the next download.
+
+Sections appear only when they have data, in this order: summary, technical
+skills, selected projects, education, courses & certificates, languages,
+achievements, then work experience. A section with no rows is left out — the
+CV never claims a job or a degree that was not entered.
+
+* **Education** uses Timeline entries with the kind *Education*.
+* **Courses & certificates** uses the kind *Course / certificate*.
+* **Languages** uses Skills with the category *Languages spoken*; the level
+  (``Native``, ``Good working proficiency``) is the skill's *level* text, not a
+  percentage.
+* **Selected projects** are the featured projects, up to six. Each shows up to
+  four feature lines, or its first description paragraph.
+* The CV only lists code and work profiles (GitHub, LinkedIn, website); photo
+  and chat accounts stay in the footer instead.
+
+Replace the seeded content in Django Admin like any other content — the page
+and both PDFs follow automatically.
+
 ### Bilingual content
 
 Each content field has an English field and a `_fa` companion. Persian pages use
@@ -206,8 +250,8 @@ portfolio/
   sitemaps.py           Bilingual XML sitemap
   views.py              Public views + error handlers
   templatetags/         {% t %}, language switch, query string helpers
-  tests/                390 tests
-  management/commands/  seed_demo, sync_social_links, check_static_manifest
+  tests/                414 tests
+  management/commands/  seed_demo, seed_resume, sync_social_links, check_static_manifest
 templates/              base, partials, pages, error pages
 static/                 css/site.css, js/site.js, img/, css/admin.css
 ```
@@ -220,7 +264,7 @@ static/                 css/site.css, js/site.js, img/, css/admin.css
 python manage.py check          # system checks
 python manage.py makemigrations # no changes expected
 python manage.py migrate
-python manage.py test           # 390 tests
+python manage.py test           # 414 tests
 python manage.py check --deploy # production hardening review
 ```
 
@@ -340,9 +384,9 @@ gunicorn config.wsgi:application --bind 0.0.0.0:8000
 These are intentionally **not invented** — add them in Django Admin → Site
 settings (and in Projects / Articles / Timeline):
 
-1. Full name, professional title, short introduction and full biography
-2. Availability status, location, public email address (and phone, if wanted)
-3. Résumé PDF link
+1. Project screenshots (the five seeded projects have no pictures yet)
+2. The GitHub URL of the Face Recognition project — it is hidden until you add it
+3. A social preview image (1200×630)
 4. Real projects with screenshots, demos and source links, plus the optional
    case-study fields (problem, features, challenges, status) and gallery images
 5. Work experience, education and achievements

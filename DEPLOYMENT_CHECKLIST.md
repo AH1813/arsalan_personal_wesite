@@ -26,6 +26,10 @@
 - [ ] Project case-study fields and gallery images are optional: add only real
       screenshots, alt text, problem/features/challenges and status; empty
       sections stay hidden on the public page.
+- [ ] Fill the résumé content: `python manage.py seed_resume` (idempotent; it
+      never replaces text you already wrote). It creates the owner profile, the
+      two education records, the certificate, the skills, the spoken languages
+      and the five projects.
 - [ ] Remove or replace the demo content if you ran `python manage.py seed_demo`.
 
 ## Static & media
@@ -102,7 +106,7 @@ start/restart the app → verify the hashed asset URLs.
       To trial a new third-party asset safely, set `CSP_REPORT_ONLY=True` first.
 - [ ] `Permissions-Policy` is sent with `camera`, `microphone`, `geolocation`,
       `payment` and `usb` disabled.
-- [ ] `python manage.py test` — all 390 tests pass.
+- [ ] `python manage.py test` — all 414 tests pass.
 - [ ] `python manage.py makemigrations --check --dry-run` — no missing migrations.
 - [ ] Home, About, Projects, Journal, Contact load over HTTPS.
 - [ ] `/fa/` renders right-to-left and the switcher preserves the page.

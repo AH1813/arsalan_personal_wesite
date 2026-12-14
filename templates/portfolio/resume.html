@@ -38,7 +38,7 @@
         {% for item in resume.contact %}
         <li>
           <span class="resume-contact-label">{{ item.label }}</span>
-          {% if item.url %}<a href="{{ item.url }}">{{ item.value }}</a>{% else %}<span>{{ item.value }}</span>{% endif %}
+          {% if item.url %}<a href="{{ item.url }}"><bdi>{{ item.value }}</bdi></a>{% else %}<span><bdi>{{ item.value }}</bdi></span>{% endif %}
         </li>
         {% endfor %}
       </ul>
@@ -94,7 +94,7 @@
         <li>
           <a href="{{ link.url }}"{% if not link.is_mail %} target="_blank" rel="noopener noreferrer"{% endif %}>
             <span class="resume-link-label">{{ link.label }}</span>
-            <span class="resume-link-url">{{ link.value }}</span>
+            <span class="resume-link-url"><bdi>{{ link.value }}</bdi></span>
           </a>
         </li>
         {% endfor %}

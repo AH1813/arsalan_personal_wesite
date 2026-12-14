@@ -116,6 +116,16 @@ def _escaped(text: str, language: str) -> str:
     return escape(shape_text(_flat(text), language))
 
 
+def _ltr_value(text: str) -> str:
+    """Keep a Latin value (phone, e-mail, URL) in one left-to-right run.
+
+    A mixed Persian line lets the bidi algorithm regroup the digits of
+    ``+98 901 117 5806``; two invisible left-to-right marks pin the value.
+    """
+    value = str(text or "")
+    return f"\u200e{value}\u200e" if value else value
+
+
 def _styles(rtl: bool) -> dict[str, ParagraphStyle]:
     align = TA_RIGHT if rtl else TA_LEFT
     register_fonts()
@@ -232,10 +242,19 @@ def build_story(resume: Resume) -> list:
         story.append(Paragraph(_escaped(resume.headline, language), styles["headline"]))
 
     details: list[str] = [
-        f"{item.label}: {item.value}" for item in resume.contact
+        f"{item.label}: {item.value if not resume.is_rtl else _ltr_value(item.value)}"
+        for item in resume.contact
     ]
     if details:
-        story.append(Paragraph(_escaped(" · ".join(details), language), styles["contact"]))
+        if resume.is_rtl:
+            # One item per line: a wrapped mixed-direction line can leave a
+            # Persian label alone on the next line, far from its value.
+            for detail in details:
+                story.append(Paragraph(_escaped(detail, language), styles["contact"]))
+        else:
+            story.append(
+                Paragraph(_escaped(" · ".join(details), language), styles["contact"])
+            )
     # Links form their own line: a Latin URL inside one mixed paragraph would
     # be reordered by bidi as if it belonged to the Persian sentence.
     if resume.links:

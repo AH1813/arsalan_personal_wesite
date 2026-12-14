@@ -220,7 +220,7 @@ class ResumeSelectionTests(SiteTestCase):
         )
         titles = [group.title for group in section.groups]
         self.assertIn("Backend", titles)
-        self.assertIn("Languages", titles)
+        self.assertIn(translate("skills.cat_languages", "en"), titles)
 
     def test_persian_section_headings_are_translated(self):
         Skill.objects.create(name="Python", name_fa="پایتون", category="languages")
@@ -332,7 +332,7 @@ class ResumePdfTests(SiteTestCase):
     def test_long_resume_breaks_across_pages(self):
         for index in range(28):
             Experience.objects.create(
-                kind="learning",
+                kind="certificate",
                 role=f"Course {index}",
                 description="A long paragraph about what the course covered.\n\nAnd a second paragraph.",
             )
@@ -464,10 +464,18 @@ class BulletDirectionTests(SiteTestCase):
         runs = text_runs(build_story(build_resume("fa")))
         # Lines that fall back to untranslated English stay LTR on purpose;
         # only the Persian lines are expected to start at the right edge.
+        # Shaped Persian is drawn with the Unicode presentation forms
+        # (U+FB50–U+FEFF), so the check looks for those as well as the base
+        # Arabic block: scanning only U+0600–U+06FF missed every shaped line.
+        def is_persian(char: str) -> bool:
+            return (
+                "\u0600" <= char <= "\u06ff"
+                or "\ufb50" <= char <= "\ufdff"
+                or "\ufe70" <= char <= "\ufeff"
+            )
+
         bullet_runs = [
-            run
-            for run in runs
-            if "\u2022" in run and any("\u0600" <= ch <= "\u06ff" for ch in run)
+            run for run in runs if "\u2022" in run and any(is_persian(ch) for ch in run)
         ]
         self.assertTrue(bullet_runs, "the Persian PDF should draw bulleted lines")
         for run in bullet_runs:

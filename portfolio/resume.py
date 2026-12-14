@@ -25,6 +25,22 @@ from .models import Experience, Project, SiteSettings, Skill
 # How many projects fit comfortably on a one or two page CV.
 PROJECT_LIMIT = 6
 
+#: How many bullet points one project may contribute.
+PROJECT_BULLETS = 4
+
+#: Chat and photo platforms stay off the CV: a recruiter needs code and work
+#: profiles, not a personal social feed.
+RESUME_LINK_PLATFORMS = (
+    "github",
+    "gitlab",
+    "linkedin",
+    "stackoverflow",
+    "behance",
+    "dribbble",
+    "website",
+    "email",
+)
+
 # The biography and the homepage teaser ship with clearly marked placeholder
 # copy.  A résumé must never print that copy as if it were the owner's story,
 # so the first real paragraph wins and placeholders are skipped.
@@ -179,14 +195,18 @@ def _links(site: SiteSettings) -> list[ResumeContact]:
             url="" if link.is_mail else link.url,
             is_mail=link.is_mail,
         )
-        for link in site.social_links.filter(is_visible=True)
+        for link in site.social_links.filter(
+            is_visible=True, platform__in=RESUME_LINK_PLATFORMS
+        )
         if (link.url or "").strip()
     ]
 
 
 def _skill_groups(language: str) -> list[ResumeGroup]:
     grouped: dict[str, list[Skill]] = {}
-    for skill in Skill.objects.all():
+    # Spoken languages get their own section below; listing them as technical
+    # skills would put no score next to them and read like a mistake.
+    for skill in Skill.objects.exclude(category="spoken"):
         grouped.setdefault(skill.category, []).append(skill)
 
     groups = []
@@ -203,6 +223,14 @@ def _skill_groups(language: str) -> list[ResumeGroup]:
     return groups
 
 
+def _spoken_languages(language: str) -> list[ResumeEntry]:
+    """Human languages, printed with the level the owner entered."""
+    return [
+        ResumeEntry(title=skill.display_name, meta=skill.display_level)
+        for skill in Skill.objects.filter(category="spoken")
+    ]
+
+
 def _selected_projects(language: str) -> list[Project]:
     """Featured projects are the owner's selection; fall back to the newest."""
     base = Project.objects.published().prefetch_related("technologies")
@@ -215,10 +243,10 @@ def _selected_projects(language: str) -> list[Project]:
 def _timeline_entries(kinds: tuple[str, ...], language: str) -> list[ResumeEntry]:
     entries = []
     for item in Experience.objects.filter(is_visible=True, kind__in=kinds):
+        # The section heading already names the kind, so repeating it in every
+        # entry ("Education · …" under “Education”) only adds noise.
         meta = " · ".join(
-            part
-            for part in (item.display_kind, item.display_organization, item.period)
-            if part
+            part for part in (item.display_organization, item.period) if part
         )
         entries.append(
             ResumeEntry(
@@ -281,8 +309,11 @@ def build_resume(language: str) -> Resume:
                     )
                     if part
                 )
-            lines = [project.display_summary.strip()] if project.display_summary.strip() else []
-            lines.extend(project.description_paragraphs[:1])
+            # Bullet points are the substance of a project entry. A project
+            # without them falls back to its first paragraph.
+            lines = project.feature_lines[:PROJECT_BULLETS]
+            if not lines:
+                lines = project.description_paragraphs[:1]
             projects.append(
                 ResumeEntry(
                     title=project.display_title,
@@ -299,13 +330,35 @@ def build_resume(language: str) -> Resume:
                 )
             )
 
-        study = _timeline_entries(("education", "learning"), language)
+        # Education is only what the owner entered as education: self-directed
+        # learning stays on the About page instead of blurring a CV.
+        study = _timeline_entries(("education",), language)
         if study:
             sections.append(
                 ResumeSection(
                     key="education",
                     heading=_t("resume.education", language),
                     entries=tuple(study),
+                )
+            )
+
+        certificates = _timeline_entries(("certificate",), language)
+        if certificates:
+            sections.append(
+                ResumeSection(
+                    key="certificates",
+                    heading=_t("resume.certificates", language),
+                    entries=tuple(certificates),
+                )
+            )
+
+        languages = _spoken_languages(language)
+        if languages:
+            sections.append(
+                ResumeSection(
+                    key="languages",
+                    heading=_t("resume.languages", language),
+                    entries=tuple(languages),
                 )
             )
 

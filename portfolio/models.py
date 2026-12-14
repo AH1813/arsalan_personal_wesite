@@ -480,10 +480,22 @@ class Skill(LocalizedContentMixin, models.Model):
         ("tools", "Tools & DevOps"),
         ("design", "Design"),
         ("other", "Other"),
+        # Human languages, not programming languages: they carry a written
+        # level ("Native", "Good working proficiency") instead of a score.
+        ("spoken", "Languages spoken"),
     ]
 
     name = models.CharField(max_length=60)
     name_fa = models.CharField(max_length=60, blank=True)
+    level = models.CharField(
+        max_length=60,
+        blank=True,
+        help_text=(
+            "Optional honest level, e.g. “Native” or “Practical experience”. "
+            "The résumé prints it next to the name when it is set."
+        ),
+    )
+    level_fa = models.CharField(max_length=60, blank=True)
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default="backend")
     proficiency = models.PositiveSmallIntegerField(
         default=0,
@@ -506,6 +518,10 @@ class Skill(LocalizedContentMixin, models.Model):
     def display_name(self) -> str:
         return self.localized("name")
 
+    @property
+    def display_level(self) -> str:
+        return self.localized("level")
+
     def save(self, *args, **kwargs):
         self.proficiency = max(0, min(100, int(self.proficiency or 0)))
         super().save(*args, **kwargs)
@@ -518,6 +534,7 @@ class Experience(LocalizedContentMixin, models.Model):
         ("education", "Education"),
         ("project", "Personal project"),
         ("achievement", "Achievement"),
+        ("certificate", "Course / certificate"),
     ]
 
     KIND_LABEL = {
@@ -526,6 +543,7 @@ class Experience(LocalizedContentMixin, models.Model):
         "education": "about.kind_education",
         "project": "about.kind_project",
         "achievement": "about.kind_achievement",
+        "certificate": "about.kind_certificate",
     }
 
     kind = models.CharField(max_length=20, choices=KIND_CHOICES, default="work")
@@ -587,10 +605,14 @@ class Experience(LocalizedContentMixin, models.Model):
             return localize_number(date_format(value, pattern), lang)
 
         start = fmt(self.start_date)
-        if self.is_current or not self.end_date:
+        if self.is_current:
             end = translate("common.present", lang)
-        else:
+        elif self.end_date:
             end = fmt(self.end_date)
+        else:
+            # A finished entry with no recorded end date must not claim to be
+            # ongoing: an empty range is honest, "Present" is not.
+            end = ""
         if start and end:
             return f"{start} — {end}"
         return start or end
