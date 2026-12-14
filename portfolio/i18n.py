@@ -150,6 +150,7 @@ EN: dict[str, str] = {
     "projects.title": "Selected work",
     "projects.lead": "Projects, products and experiments — each one built end to end.",
     "projects.filter_category": "Category",
+    "projects.list_heading": "Project list",
     "projects.empty_title": "No projects here yet",
     "projects.empty_body": "Try a different filter, or publish a project in Django Admin.",
     "projects.detail_overview": "Overview",
@@ -177,6 +178,7 @@ EN: dict[str, str] = {
     # Blog ------------------------------------------------------------------
     "blog.eyebrow": "Journal",
     "blog.title": "Notes & ideas",
+    "blog.list_heading": "Article list",
     "blog.lead": "Writing about code, craft and the things I am learning.",
     "blog.search_placeholder": "Search articles…",
     "blog.filter_category": "Category",
@@ -427,6 +429,7 @@ FA: dict[str, str] = {
     "projects.title": "پروژه‌های منتخب",
     "projects.lead": "پروژه‌ها، محصول‌ها و تجربه‌ها — هر یک از ابتدا تا انتها ساخته شده‌اند.",
     "projects.filter_category": "دسته‌بندی",
+    "projects.list_heading": "فهرست پروژه‌ها",
     "projects.empty_title": "هنوز پروژه‌ای ثبت نشده است",
     "projects.empty_body": "فیلتر دیگری را امتحان کنید یا پروژه‌ای را در پنل مدیریت منتشر کنید.",
     "projects.detail_overview": "معرفی",
@@ -453,6 +456,7 @@ FA: dict[str, str] = {
 
     "blog.eyebrow": "دفتر نوشته‌ها",
     "blog.title": "یادداشت‌ها و ایده‌ها",
+    "blog.list_heading": "فهرست نوشته‌ها",
     "blog.lead": "نوشته‌هایی درباره کد، مهارت و چیزهایی که یاد می‌گیرم.",
     "blog.search_placeholder": "جست‌وجو در نوشته‌ها…",
     "blog.filter_category": "دسته‌بندی",

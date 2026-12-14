@@ -25,7 +25,7 @@ of an empty gap.
 | Admin | Branded “ARSALAN Studio”, image previews, inline social links, filters, search, bulk publish/feature actions, read-only inbox |
 | SEO | Unique titles/descriptions, canonical URLs, hreflang alternates, Open Graph + Twitter cards, JSON-LD, XML sitemap, robots.txt |
 | Security | Env-based secret key, `DEBUG=False` by default, HTTPS redirect and secure cookies in production, opt-in HSTS, no implicit `X-Forwarded-Proto` trust, CSRF origins, strict Content-Security-Policy on the public site, Permissions-Policy, real image decoding on upload, no hardcoded secrets |
-| Quality | 381 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions, hashed static assets, manifest deployment validation and admin |
+| Quality | 383 automated tests covering models, views, error pages, URLs, forms, contact validation, filters, i18n, sitemap, seed data, upload validation, card markup, security headers, inline-style/CSP regressions, hashed static assets, manifest deployment validation and admin |
 
 ---
 
@@ -204,7 +204,7 @@ portfolio/
   sitemaps.py           Bilingual XML sitemap
   views.py              Public views + error handlers
   templatetags/         {% t %}, language switch, query string helpers
-  tests/                381 tests
+  tests/                383 tests
   management/commands/  seed_demo, sync_social_links, check_static_manifest
 templates/              base, partials, pages, error pages
 static/                 css/site.css, js/site.js, img/, css/admin.css
@@ -218,7 +218,7 @@ static/                 css/site.css, js/site.js, img/, css/admin.css
 python manage.py check          # system checks
 python manage.py makemigrations # no changes expected
 python manage.py migrate
-python manage.py test           # 381 tests
+python manage.py test           # 383 tests
 python manage.py check --deploy # production hardening review
 ```
 

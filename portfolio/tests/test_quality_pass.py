@@ -92,6 +92,33 @@ class SocialPreviewTests(TestCase):
             self.assertIn("img/hero-scene.jpg", html, url)
 
 
+class HeadingHierarchyTests(TestCase):
+    """The archive pages jump from the h1 to h3 cards.
+
+    An announced h2 closes that gap, so assistive technology never reports a
+    heading level that has no parent.
+    """
+
+    def _levels(self, html: str) -> list[int]:
+        return [int(match) for match in re.findall(r"<h([1-6])\b", html)]
+
+    def test_archive_pages_do_not_skip_a_heading_level(self):
+        make_project(title="City Market")
+        for url in ("/projects/", "/journal/", "/fa/projects/", "/fa/journal/"):
+            with self.subTest(url=url):
+                levels = self._levels(self.client.get(url).content.decode())
+                self.assertEqual(levels[0], 1)
+                for previous, current in zip(levels, levels[1:]):
+                    self.assertLessEqual(current, previous + 1, f"{url}: {levels}")
+
+    def test_the_archive_heading_is_announced_but_not_drawn(self):
+        for url in ("/projects/", "/journal/"):
+            with self.subTest(url=url):
+                self.assertIn(
+                    '<h2 class="sr-only">', self.client.get(url).content.decode()
+                )
+
+
 class TemplateCommentTests(TestCase):
     """Django only strips ``{# … #}`` written on a single line.
 

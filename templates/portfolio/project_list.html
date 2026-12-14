@@ -13,6 +13,8 @@
 </section>
 
 <section class="section archive">
+  {# Announced h2: the cards and the empty state below are h3. #}
+  <h2 class="sr-only">{% t "projects.list_heading" %}</h2>
   <div class="filter-bar">
     <ul class="filter-pills" aria-label="{% t 'projects.filter_category' %}">
       <li><a class="pill{% if not active_category %} is-active{% endif %}" href="{% query_string category=None page=None %}">{% t "common.all" %}</a></li>

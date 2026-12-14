@@ -192,6 +192,13 @@ svg {
   top: 0;
 }
 
+/* Dark ink on the light theme's muted gold is only 3.2:1; the darker gold
+   behind cream text keeps the first keyboard stop readable. */
+[data-theme="light"] .skip-link {
+  background: var(--gold-strong);
+  color: #fffdf6;
+}
+
 /* -------------------------------------------------------------- layout -- */
 .section {
   width: 100%;
@@ -1498,7 +1505,8 @@ em {
 
 .pill-count {
   font-size: 10px;
-  opacity: 0.65;
+  /* Was 65% opaque, which dropped a 10px count to about 3:1. */
+  color: var(--faint);
 }
 
 .search-form {
@@ -2303,7 +2311,8 @@ em {
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold-deep);
+  /* 4.6:1 (light) and 8.8:1 (dark) at 11px; --gold-deep was 3.3:1 in light. */
+  color: var(--gold);
   margin-bottom: 8px;
   font-weight: 600;
 }

@@ -1,6 +1,6 @@
 # Pinned to the versions this project was tested with (Python 3.12).
 # Upgrade deliberately, then re-run `python manage.py test`.
-Django==5.2.19
+Django==5.2.20
 Pillow==13.0.0
 
 # Production static files (compression + caching, no nginx required)
